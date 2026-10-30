@@ -29,23 +29,40 @@
     --bs-border-color: var(--cf-line);
 }
 
-h1, h2, h3, h4, h5, .cf-marca { font-family: "Outfit", sans-serif; font-weight: 600; letter-spacing: -0.01em; }
-.text-muted, .form-text { color: var(--cf-muted) !important; }
+h1, h2, h3, h4, h5, .cf-marca {
+    font-family: "Outfit", sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+.text-muted, .form-text {
+    color: var(--cf-muted) !important;
+}
 
 /* Botões e campos */
 .btn { border-radius: 10px; font-weight: 600; }
 .btn-primary {
-    --bs-btn-bg: var(--cf-primary); --bs-btn-border-color: var(--cf-primary);
-    --bs-btn-hover-bg: var(--cf-primary-dark); --bs-btn-hover-border-color: var(--cf-primary-dark);
-    --bs-btn-active-bg: var(--cf-primary-dark); --bs-btn-active-border-color: var(--cf-primary-dark);
-    --bs-btn-disabled-bg: var(--cf-primary); --bs-btn-disabled-border-color: var(--cf-primary);
+    --bs-btn-bg: var(--cf-primary);
+    --bs-btn-border-color: var(--cf-primary);
+    --bs-btn-hover-bg: var(--cf-primary-dark);
+    --bs-btn-hover-border-color: var(--cf-primary-dark);
+    --bs-btn-active-bg: var(--cf-primary-dark);
+    --bs-btn-active-border-color: var(--cf-primary-dark);
+    --bs-btn-disabled-bg: var(--cf-primary);
+    --bs-btn-disabled-border-color: var(--cf-primary);
 }
 .btn-outline-primary {
-    --bs-btn-color: var(--cf-primary); --bs-btn-border-color: var(--cf-primary);
-    --bs-btn-hover-bg: var(--cf-primary); --bs-btn-hover-border-color: var(--cf-primary);
-    --bs-btn-active-bg: var(--cf-primary); --bs-btn-active-border-color: var(--cf-primary);
+    --bs-btn-color: var(--cf-primary);
+    --bs-btn-border-color: var(--cf-primary);
+    --bs-btn-hover-bg: var(--cf-primary);
+    --bs-btn-hover-border-color: var(--cf-primary);
+    --bs-btn-active-bg: var(--cf-primary);
+    --bs-btn-active-border-color: var(--cf-primary);
 }
-.form-control, .form-select { border-radius: 10px; border-color: #D5D8EA; padding: .6rem .85rem; }
+.form-control, .form-select {
+    border-radius: 10px;
+    border-color: #D5D8EA;
+    padding: .6rem .85rem;
+}
 .form-control:focus, .form-select:focus, .btn:focus-visible, a:focus-visible {
     border-color: var(--cf-primary);
     box-shadow: 0 0 0 .22rem rgba(91, 84, 214, .22);
@@ -63,7 +80,11 @@ h1, h2, h3, h4, h5, .cf-marca { font-family: "Outfit", sans-serif; font-weight: 
 .cf-vazio i { font-size: 1.8rem; display: block; margin-bottom: .4rem; color: #A9ADD0; }
 
 /* Selos de status (cores por significado, sempre com texto) */
-.cf-selo { display: inline-block; padding: .22rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.cf-selo { display: inline-block;
+: .22rem .65rem; border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+}
 .cf-selo.verde { background: var(--cf-teal-soft);  color: var(--cf-teal); }
 .cf-selo.ambar { background: var(--cf-amber-soft); color: var(--cf-amber); }
 .cf-selo.rosa  { background: var(--cf-rose-soft);  color: var(--cf-rose); }
@@ -72,8 +93,24 @@ h1, h2, h3, h4, h5, .cf-marca { font-family: "Outfit", sans-serif; font-weight: 
 .cf-selo.cinza { background: #ECEEF6; color: #565B7C; }
 
 /* Marca */
-.cf-marca { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.25rem; color: var(--cf-ink); text-decoration: none; }
-.cf-marca-icone { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--cf-primary); color: #fff; font-size: 1.1rem; }
+.cf-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: 1.25rem;
+    color: var(--cf-ink);
+    text-decoration: none;
+}
+.cf-marca-icone {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--cf-primary);
+    color: #fff;
+    font-size: 1.1rem;
+}
 
 .toast { border-radius: 12px; border: 1px solid var(--cf-line); }
 
