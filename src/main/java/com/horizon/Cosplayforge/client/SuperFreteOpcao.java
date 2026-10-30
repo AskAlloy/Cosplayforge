@@ -10,12 +10,12 @@ public record SuperFreteOpcao (
         Integer id,
         String name,
         BigDecimal price,
-        @JsonProperty("delivery_time") Integer tempoEntrega,
-        @JsonProperty("has_errors") Boolean temErro
+        @JsonProperty("delivery_time") Integer deliveryTime,
+        @JsonProperty("has_errors") Boolean hasErrors
 ) {
 
     public boolean valida(){
-        return !Boolean.TRUE.equals(temErro) && price != null;
+        return !Boolean.TRUE.equals(hasErrors) && price != null;
     }
 
 }

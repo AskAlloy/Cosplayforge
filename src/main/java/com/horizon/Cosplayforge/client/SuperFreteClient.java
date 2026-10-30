@@ -15,6 +15,7 @@ import org.springframework.web.client.RestClientException;
 import com.horizon.Cosplayforge.exception.ServicoExternoException;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.client.RestClientResponseException;
 
 @Slf4j
 @Component
@@ -49,8 +50,16 @@ public class SuperFreteClient {
                     .body(request)
                     .retrieve()
                     .body(SuperFreteOpcao[].class);
+
+        } catch (RestClientResponseException e) {
+            // a SuperFrete respondeu, mas com erro (401, 422...): o corpo diz o motivo
+            log.warn("SuperFrete respondeu {} ao cotar frete: {}",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+            throw new ServicoExternoException(
+                    "Cálculo de frete indisponível no momento. Tente novamente em instantes.");
         } catch (RestClientException e) {
-            log.warn("Falha ao cotar frete na SuperFrete: {}", e.toString());
+            // nem chegou resposta: timeout, rede, JSON ilegível...
+            log.warn("Falha de comunicação ao cotar frete na SuperFrete: {}", e.toString());
             throw new ServicoExternoException(
                     "Cálculo de frete indisponível no momento. Tente novamente em instantes.");
         }
