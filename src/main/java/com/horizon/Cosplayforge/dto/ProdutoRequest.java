@@ -38,15 +38,24 @@ public record ProdutoRequest(
 
         @NotNull(message = "Altura é obrigatória")
         @Min(value = 1, message = "Altura deve ser de pelo menos 1 cm")
+        @Max(value = 150, message = "A altura não pode ultrapassar 150cm")
         Integer alturaCm,
 
         @NotNull(message = "Largura é obrigatória")
-        @Min(value = 1, message = "Largura deve ser de pelo menos 1 cm")
+        @Min(value = 8, message = "Largura deve ser de pelo menos 8 cm")
+        @Max(value = 150, message = "A Largura não pode ultrapassar 150cm")
         Integer larguraCm,
 
         @NotNull(message = "Comprimento é obrigatório")
-        @Min(value = 1, message = "Comprimento deve ser de pelo menos 1 cm")
+        @Min(value = 1, message = "Comprimento deve ser de pelo menos 13 cm")
         Integer comprimentoCm
 
 ) {
+        @AssertTrue(message = "A soma de altura, largura e comprimento deve ser de no máximo 300 cm")
+        public boolean isSomaDasMedidasValida() {
+                if (alturaCm == null || larguraCm == null || comprimentoCm == null) {
+                        return true; // campo ausente já é recusado pelos @NotNull; não duplicamos o erro
+                }
+                return alturaCm + larguraCm + comprimentoCm <= 300;
+        }
 }
