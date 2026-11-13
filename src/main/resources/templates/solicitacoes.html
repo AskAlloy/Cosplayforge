@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Personalizados · CosplayForge', 'vitrine,cliente')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<header th:replace="~{fragments/layout :: topoCliente}"></header>
+
+<main class="vit-container vit-principal" style="max-width:880px">
+    <h1 class="h4 mb-1">Personalizados</h1>
+    <p class="text-muted mb-3">Acompanhe seus pedidos de personalização: o vendedor responde com um orçamento e, se você aceitar, ele vira um pedido.</p>
+    <div id="listaSolicitacoes" aria-live="polite"></div>
+</main>
+
+<!-- Aceitar orçamento: escolher endereço e frete, como no carrinho -->
+<div class="modal fade" id="modalAceite" tabindex="-1" aria-labelledby="aceTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title h5" id="aceTitulo">Aceitar orçamento</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+            <div id="aceResumo" class="mb-3"></div>
+
+            <label for="aceEndereco" class="form-label">Endereço de entrega</label>
+            <select id="aceEndereco" class="form-select mb-1"></select>
+            <a th:href="@{/enderecos}" class="small">Gerenciar endereços</a>
+
+            <div id="aceFrete" class="mt-3"></div>
+            <hr>
+            <div class="cli-linha"><span>Orçamento</span><span id="aceValor"></span></div>
+            <div class="cli-linha"><span>Frete</span><span id="aceValorFrete" class="text-muted">A calcular</span></div>
+            <div class="cli-linha cli-total"><span>Total</span><strong id="aceTotal"></strong></div>
+            <div id="aceAviso" class="alert alert-warning small mt-3 mb-0 d-none"></div>
+            <p class="text-muted small mt-3 mb-0">Ao aceitar, é criado um pedido pendente. O pagamento é a etapa seguinte.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar</button>
+            <button type="button" class="btn btn-primary" id="btnConfirmarAceite"><i class="bi bi-check2-circle me-1"></i>Aceitar e criar pedido</button>
+        </div>
+    </div></div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/cliente.js}"></script>
+<script th:src="@{/js/solicitacoes.js}"></script>
+</body>
+</html>

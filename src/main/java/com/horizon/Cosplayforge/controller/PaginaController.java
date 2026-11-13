@@ -47,6 +47,11 @@ public class PaginaController {
         return "pedidos";
     }
 
+    @GetMapping("/solicitacoes")
+    public String solicitacoes(){
+        return "solicitacoes";
+    }
+
     @GetMapping("/enderecos")
     public String enderecos(){
         return "enderecos";

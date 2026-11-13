@@ -5,9 +5,10 @@
 
     const R = CF.rotas.vendedor;
     const $ = (id) => document.getElementById(id);
-    const estado = { loja: null, produtos: [], pedidos: [], categorias: [], paginaProdutos: 0, totalPaginasProdutos: 1, totalProdutos: 0 };
+    const estado = { loja: null, produtos: [], pedidos: [], solicitacoes: [], categorias: [], paginaProdutos: 0, totalPaginasProdutos: 1, totalProdutos: 0 };
     const modalProduto = new bootstrap.Modal($('modalProduto'));
     const modalRastreio = new bootstrap.Modal($('modalRastreio'));
+    const modalSolic = new bootstrap.Modal($('modalSolicitacao'));
     let pedidoParaEnviar = null;
 
     $('nomeUsuario').textContent = eu.nome || eu.email || 'Vendedor';
@@ -199,8 +200,10 @@
                 const acao = prox
                     ? `<button class="btn btn-sm btn-primary" data-pedido="${CF.esc(p.id)}" data-novo="${prox}">Marcar como ${CF.rotulo(prox).toLowerCase()}</button>`
                     : `<span class="pedido-aviso">${p.status === 'PENDENTE' ? 'Aguardando pagamento' : 'Sem ações'}</span>`;
-                return `<tr><td class="fw-semibold">#${CF.esc(String(p.id).slice(0, 8))}</td><td>${CF.data(p.dataCriacao)}</td><td>${CF.esc(p.clienteNome || '—')}</td>
-            <td>${CF.brl(p.valorTotal)}</td><td>${CF.selo(p.status)}</td><td class="text-end">${acao}</td></tr>`;
+                const pers = p.personalizacao;
+                const verPers = pers ? `<button class="btn btn-sm btn-outline-secondary me-1" data-solic="${CF.esc(pers.solicitacaoId)}">Ver personalização</button>` : '';
+                return `<tr><td class="fw-semibold">#${CF.esc(String(p.id).slice(0, 8))}${pers ? ' <span class="cf-selo azul ms-1">Personalizado</span>' : ''}</td><td>${CF.data(p.dataCriacao)}</td><td>${CF.esc(p.clienteNome || '—')}</td>
+            <td>${CF.brl(p.valorTotal)}</td><td>${CF.selo(p.status)}</td><td class="text-end text-nowrap">${verPers}${acao}</td></tr>`;
             }).join('')
             : CF.vazio('bi-receipt', 'Nenhum pedido recebido ainda.', 6);
     }
@@ -218,7 +221,12 @@
         });
     }
 
-    $('tbPedidos').addEventListener('click', (ev) => {
+    $('tbPedidos').addEventListener('click', async (ev) => {
+        const ver = ev.target.closest('button[data-solic]');
+        if (ver) {   // pedido personalizado: abre o que foi combinado com o cliente
+            try { abrirSolicitacao(await CF.api(`${R.solicitacoes}/${ver.dataset.solic}`)); } catch (e) { CF.erro(e); }
+            return;
+        }
         const b = ev.target.closest('button[data-pedido]');
         if (!b) return;
         if (b.dataset.novo === 'ENVIADO') { pedidoParaEnviar = b.dataset.pedido; $('codigoRastreio').value = ''; modalRastreio.show(); }
@@ -231,12 +239,110 @@
         mudarStatusPedido(pedidoParaEnviar, 'ENVIADO', codigo, ev.submitter);
     });
 
+    // ---------- Personalizações ----------
+    // O vendedor pode orçar, revisar ou recusar enquanto a solicitação está em negociação.
+    const EM_NEGOCIACAO = ['ENVIADA', 'AGUARDANDO_ORCAMENTO', 'ORCAMENTO_ENVIADO', 'ORCAMENTO_RECUSADO'];
+    const A_ORCAR = ['ENVIADA', 'AGUARDANDO_ORCAMENTO'];
+    let solicitacaoAtual = null;
+    let recusando = false;
+
+    async function carregarSolicitacoes() {
+        try { estado.solicitacoes = CF.lista(await CF.api(R.solicitacoes)); } catch (e) { if (e.status !== 404) CF.erro(e); estado.solicitacoes = []; }
+        $('tbSolicitacoes').innerHTML = estado.solicitacoes.length
+            ? estado.solicitacoes.map((s) => {
+                const rotuloAcao = A_ORCAR.includes(s.status) ? 'Orçar' : s.status === 'ORCAMENTO_RECUSADO' ? 'Revisar orçamento' : s.status === 'ORCAMENTO_ENVIADO' ? 'Ver / alterar' : 'Ver';
+                const destaque = A_ORCAR.includes(s.status) ? 'btn-primary' : 'btn-outline-primary';
+                return `<tr><td class="fw-semibold">#${CF.esc(s.id)}</td><td>${CF.data(s.dataCriacao)}</td><td>${CF.esc(s.clienteNome || '—')}</td>
+            <td>${CF.esc(s.produtoNome)}<div class="small text-muted">${CF.esc(s.quantidade)} un.</div></td><td>${CF.selo(s.status)}</td>
+            <td class="text-end"><button class="btn btn-sm ${destaque}" data-abrir-solic="${CF.esc(s.id)}">${rotuloAcao}</button></td></tr>`;
+            }).join('')
+            : CF.vazio('bi-brush', 'Nenhuma solicitação de personalização recebida ainda.', 6);
+    }
+
+    $('tbSolicitacoes').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-abrir-solic]');
+        if (b) abrirSolicitacao(estado.solicitacoes.find((s) => String(s.id) === b.dataset.abrirSolic));
+    });
+
+    function abrirSolicitacao(s) {
+        if (!s) return;
+        solicitacaoAtual = s;
+        recusando = false;
+        const campo = (r, v) => v ? `<dt class="col-sm-4 text-muted fw-normal">${CF.esc(r)}</dt><dd class="col-sm-8">${CF.esc(v)}</dd>` : '';
+        $('solId').textContent = `#${s.id}`;
+        $('solSelo').innerHTML = CF.selo(s.status);
+        $('solDetalhes').innerHTML = `<dl class="row mb-0">${campo('Cliente', s.clienteNome)}${campo('Produto-base', s.produtoNome)}${campo('Quantidade', s.quantidade)}
+          ${campo('Tamanho', s.tamanho)}${campo('Cor', s.cor)}${campo('Material', s.material)}${campo('Acabamento', s.acabamento)}${campo('Observações', s.observacoes)}</dl>
+          <div class="fw-semibold mt-3">Como o cliente quer o item</div>
+          <div class="p-3 mt-1 rounded" style="background:#F4F5FB;white-space:pre-wrap">${CF.esc(s.descricao)}</div>`;
+
+        const pode = EM_NEGOCIACAO.includes(s.status);
+        $('blocoOrcamento').classList.toggle('d-none', !pode);
+        $('btnEnviarOrcamento').classList.toggle('d-none', !pode);
+        $('btnRecusarSolic').classList.toggle('d-none', !pode);
+        $('btnRecusarSolic').textContent = 'Recusar solicitação';
+        $('areaRecusa').classList.add('d-none');
+        $('solMotivo').value = '';
+        $('orcValor').value = s.orcamento?.valor ?? '';
+        $('orcPrazo').value = s.orcamento?.prazoDias ?? '';
+        $('orcDescricao').value = s.orcamento?.descricao ?? '';
+        $('btnEnviarOrcamento').innerHTML = `<i class="bi bi-send me-1"></i>${s.orcamento ? 'Reenviar orçamento' : 'Enviar orçamento'}`;
+
+        const avisos = {
+            ORCAMENTO_ENVIADO: ['alert-info', 'Orçamento enviado: aguardando a resposta do cliente. Você ainda pode alterar os valores antes de ele aceitar.'],
+            ORCAMENTO_RECUSADO: ['alert-warning', 'O cliente recusou o orçamento anterior. Envie uma nova proposta ou recuse a solicitação.'],
+            ORCAMENTO_ACEITO: ['alert-success', `O cliente aceitou o orçamento de ${CF.brl(s.orcamento?.valor)}${s.pedidoId ? ` — pedido #${s.pedidoId} criado` : ''}. Acompanhe em "Pedidos".`],
+            RECUSADA: ['alert-secondary', `Você recusou esta solicitação.${s.motivoRecusa ? ` Motivo: ${s.motivoRecusa}` : ''}`],
+        };
+        const [classe, texto] = avisos[s.status] ?? [null, null];
+        $('solSituacao').className = `alert small mt-3 mb-0 ${classe ?? 'd-none'}`;
+        $('solSituacao').textContent = texto ?? '';
+        modalSolic.show();
+    }
+
+    $('formOrcamento').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const valor = Number($('orcValor').value);
+        const prazoDias = Number($('orcPrazo').value);
+        if (!(valor > 0)) return CF.toast('Informe um valor maior que zero.', 'erro');
+        if (!Number.isInteger(prazoDias) || prazoDias < 1) return CF.toast('Informe o prazo em dias (1 ou mais).', 'erro');
+        const corpo = { valor, prazoDias, descricao: $('orcDescricao').value.trim() };
+        await CF.comCarregando(ev.submitter, async () => {
+            try {
+                await CF.api(R.orcamento(solicitacaoAtual.id), { metodo: 'PUT', corpo });
+                modalSolic.hide();
+                CF.toast('Orçamento enviado ao cliente.');
+                await carregarSolicitacoes();
+            } catch (e) { CF.erro(e); await carregarSolicitacoes(); }   // ex.: o cliente aceitou enquanto você editava
+        });
+    });
+
+    // 1º clique pede o motivo; 2º clique confirma a recusa
+    $('btnRecusarSolic').addEventListener('click', async (ev) => {
+        if (!recusando) {
+            recusando = true;
+            $('areaRecusa').classList.remove('d-none');
+            ev.currentTarget.textContent = 'Confirmar recusa';
+            $('solMotivo').focus();
+            return;
+        }
+        await CF.comCarregando(ev.currentTarget, async () => {
+            try {
+                await CF.api(R.solicitacaoRecusar(solicitacaoAtual.id), { metodo: 'POST', corpo: { motivo: $('solMotivo').value.trim() } });
+                modalSolic.hide();
+                CF.toast('Solicitação recusada.');
+                await carregarSolicitacoes();
+            } catch (e) { CF.erro(e); await carregarSolicitacoes(); }
+        });
+    });
+
     // ---------- Resumo ----------
     async function carregarResumo() {
-        await Promise.all([carregarLoja(), carregarProdutos(), carregarPedidos()]);
+        await Promise.all([carregarLoja(), carregarProdutos(), carregarPedidos(), carregarSolicitacoes()]);
         $('resLoja').innerHTML = estado.loja ? CF.selo(estado.loja.status) : '<span class="fs-6 text-muted">Sem loja</span>';
         $('resProdutos').textContent = estado.totalProdutos;
         $('resPedidos').textContent = estado.pedidos.filter((p) => ['PAGO', 'EM_PRODUCAO', 'PRONTO', 'ENVIADO'].includes(p.status)).length;
+        $('resSolicitacoes').textContent = estado.solicitacoes.filter((s) => A_ORCAR.includes(s.status)).length;
         const aviso = $('avisoLoja');
         const mensagens = { null: 'Você ainda não tem loja. Abra "Minha loja" para criar a sua.', EM_ANALISE: 'Sua loja está em análise. Você poderá vender depois da aprovação do administrador.', SUSPENSA: 'Sua loja está suspensa. Fale com o administrador.', CANCELADA: 'Sua loja foi cancelada.' };
         const texto = mensagens[estado.loja?.status ?? null];
@@ -244,5 +350,5 @@
         aviso.textContent = texto || '';
     }
 
-    CF.navegacao({ resumo: carregarResumo, loja: carregarLoja, produtos: carregarProdutos, pedidos: carregarPedidos });
+    CF.navegacao({ resumo: carregarResumo, loja: carregarLoja, produtos: carregarProdutos, pedidos: carregarPedidos, solicitacoes: carregarSolicitacoes });
 })();

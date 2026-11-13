@@ -33,6 +33,7 @@ public record ProdutoRequest(
         // Peso e medidas alimentam o cálculo de frete
         @NotNull(message = "Peso é obrigatório")
         @DecimalMin(value = "0.001", message = "Peso deve ser maior que zero")
+        @DecimalMax(value = "30", message = "Peso deve ser de no máximo 30 kg para envio pelos Correios")
         @Digits(integer = 3, fraction = 3, message = "Peso deve ter até 3 casas decimais")
         BigDecimal pesoKg,
 

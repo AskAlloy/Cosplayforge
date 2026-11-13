@@ -17,6 +17,9 @@ public interface SolicitacaoPersonalizacaoRepository extends JpaRepository<Solic
 
    Optional<SolicitacaoPersonalizacao> findByIdAndClienteId(Long id, UUID clienteId);
 
+   // Produto com solicitação não pode ser excluído (só inativado)
+   boolean existsByProdutoId(Long produtoId);
+
    // Solicitações destinadas à loja do vendedor
    @Query("SELECT s FROM SolicitacaoPersonalizacao s WHERE s.produto.loja.id = :lojaId ORDER BY s.dataCriacao DESC")
    List<SolicitacaoPersonalizacao> findDaLoja(@Param("lojaId") Long lojaId);

@@ -16,15 +16,36 @@
 
         <aside class="cf-card cf-card-corpo cli-resumo">
             <h2 class="h5">Resumo</h2>
-            <div class="cli-linha"><span>Produtos</span><strong id="resTotal">R$ 0,00</strong></div>
-            <div class="cli-linha text-muted small"><span>Frete</span><span>A definir</span></div>
-            <hr>
+
             <label for="selEndereco" class="form-label">Endereço de entrega</label>
             <select id="selEndereco" class="form-select mb-2"></select>
             <a th:href="@{/enderecos}" class="small">Gerenciar endereços</a>
+            <hr>
+
+            <div class="cli-linha">
+                <span>Produtos</span>
+                <strong id="resTotal">R$ 0,00</strong>
+            </div>
+            <div class="cli-linha">
+                <span>Frete</span>
+                <span id="resFrete" class="text-muted">A calcular</span>
+            </div>
+            <div class="cli-linha cli-total">
+                <span>Total</span>
+                <strong id="resGeral">R$ 0,00</strong>
+            </div>
+
             <div id="avisoResumo" class="alert alert-warning small mt-3 mb-0 d-none"></div>
-            <button id="btnFinalizar" class="btn btn-primary w-100 mt-3">Finalizar pedido</button>
-            <p class="text-muted small mt-2 mb-0">Será criado um pedido para cada loja do carrinho.</p>
+            <button id="btnRecotar" type="button" class="btn btn-sm btn-outline-secondary mt-2 d-none">
+                Calcular frete de
+            </button>
+
+            <button id="btnFinalizar" class="btn btn-primary w-100 mt-3">
+                Finalizar pedido
+            </button>
+
+            <p class="text-muted small mt-2 mb-0">
+                Será criado um pedido para cada loja do carrinho.</p>
         </aside>
     </div>
 </main>

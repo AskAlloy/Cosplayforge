@@ -1,8 +1,10 @@
 package com.horizon.Cosplayforge.service;
 
+import com.horizon.Cosplayforge.dto.AceitarOrcamentoRequest;
 import com.horizon.Cosplayforge.dto.AtualizarStatusPedidoRequest;
 import com.horizon.Cosplayforge.dto.CriarPedidoRequest;
 import com.horizon.Cosplayforge.dto.PedidoResponse;
+import com.horizon.Cosplayforge.model.StatusPedido;
 import com.horizon.Cosplayforge.exception.RecursoNaoEncontradoException;
 import com.horizon.Cosplayforge.exception.RegraNegocioException;
 import com.horizon.Cosplayforge.model.*;
@@ -11,16 +13,16 @@ import com.horizon.Cosplayforge.util.Textos;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.horizon.Cosplayforge.client.SuperFreteOpcao;
+import java.math.RoundingMode;
 
 import java.math.BigDecimal;
 import java.util.*;
 
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
-
 @Service
 @RequiredArgsConstructor
 public class PedidoService {
-    private static final String FRETE_A_DEFINIR = "A DEFINIR";
+    private final FreteService freteService;
 
     private static final Set<StatusPedido> STATUS_DO_VENDEDOR = EnumSet.of(
             StatusPedido.EM_PRODUCAO, StatusPedido.PRONTO, StatusPedido.ENVIADO, StatusPedido.ENTREGUE);
@@ -53,8 +55,26 @@ public class PedidoService {
 
         Usuario cliente = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
+        // Uma escolha de frete por loja do carrinho: nem faltando, nem sobrando
+        Map<Long, CriarPedidoRequest.FreteEscolhido> escolhas = new HashMap<>();
+        for (CriarPedidoRequest.FreteEscolhido f : req.fretes()) {
+            if (escolhas.put(f.lojaId(), f) != null) {
+                throw new RegraNegocioException("O frete da mesma loja foi informado mais de uma vez.");
+            }
+        }
+
         List<Pedido> pedidos = new ArrayList<>();
-        CarrinhoService.agruparPorLoja(itens).values().forEach(daLoja -> pedidos.add(montarPedido(cliente, daLoja)));
+        for (List<ItemCarrinho> daLoja : CarrinhoService.agruparPorLoja(itens).values()) {
+            Loja loja = daLoja.get(0).getProduto().getLoja();
+            CriarPedidoRequest.FreteEscolhido escolha = escolhas.remove(loja.getId());
+            if (escolha == null) {
+                throw new RegraNegocioException("Escolha o frete da loja \"" + loja.getNome() + "\".");
+            }
+            pedidos.add(montarPedido(cliente, daLoja, enderecoCliente, escolha));
+        }
+        if (!escolhas.isEmpty()) {
+            throw new RegraNegocioException("Há frete escolhido para uma loja que não está no seu carrinho.");
+        }
 
         // para clientes disputando o ultimo pacote
 
@@ -80,6 +100,55 @@ public class PedidoService {
         return pedidos.stream().map(PedidoResponse::de).toList();
     }
 
+    /**
+     * Pedido que nasce de um orçamento aceito (item personalizado). Chamado pelo SolicitacaoService,
+     * que já validou o dono e o status da solicitação.
+     * - valorProdutos é o valor do orçamento (RN008 continua valendo: total = produtos + frete);
+     * - não mexe em estoque: o item é feito sob encomenda;
+     * - o frete vem SEMPRE de uma cotação feita agora, como no checkout do carrinho.
+     */
+    @Transactional
+    public Pedido criarDeOrcamento(UUID usuarioId, Orcamento orcamento, AceitarOrcamentoRequest req) {
+        SolicitacaoPersonalizacao solicitacao = orcamento.getSolicitacao();
+        Produto produto = solicitacao.getProduto();
+        Loja loja = produto.getLoja();
+
+        Endereco enderecoCliente = enderecoRepository.findByIdAndUsuarioId(req.enderecoId(), usuarioId)
+                .orElseThrow(() -> new RegraNegocioException("Endereço de entrega não encontrado."));
+
+        SuperFreteOpcao frete = freteService.cotarProduto(enderecoCliente, produto, solicitacao.getQuantidade()).stream()
+                .filter(o -> Objects.equals(o.id(), req.servicoId()))
+                .findFirst()
+                .orElseThrow(() -> new RegraNegocioException(
+                        "O frete escolhido não está disponível. Atualize as opções de frete."));
+
+        BigDecimal valorFrete = frete.price().setScale(2, RoundingMode.HALF_UP);
+        if (valorFrete.compareTo(req.valorEsperado()) != 0) {
+            throw new RegraNegocioException("O frete mudou para R$ "
+                    + valorFrete.toPlainString().replace('.', ',') + ". Confira e aceite novamente.");
+        }
+
+        BigDecimal valorProdutos = orcamento.getValor();
+        Pedido pedido = Pedido.builder()
+                .cliente(solicitacao.getCliente())
+                .loja(loja)
+                .orcamento(orcamento)
+                .valorProdutos(valorProdutos)
+                .valorFrete(valorFrete)
+                .valorTotal(valorProdutos.add(valorFrete))
+                .freteServico(frete.name() != null ? frete.name() : "Frete")
+                .fretePrazoDias(frete.deliveryTime() != null ? frete.deliveryTime() : 0)
+                .build();
+
+        // Uma linha só, com o valor TOTAL combinado (o preço do produto-base não vale aqui)
+        pedido.getItens().add(ItemPedido.builder()
+                .pedido(pedido).produto(produto).quantidade(1).precoUnitario(valorProdutos).build());
+
+        // Histórico do endereço, igual ao checkout do carrinho
+        pedido.setEnderecoEntrega(enderecoRepository.save(copiar(enderecoCliente)));
+        return pedidoRepository.save(pedido);
+    }
+
     @Transactional(readOnly = true)
     public List<PedidoResponse> listarDoCliente(UUID usuarioId) {
         return pedidoRepository.findByClienteIdOrderByDataCriacaoDesc(usuarioId).stream()
@@ -97,8 +166,11 @@ public class PedidoService {
     public PedidoResponse cancelar(UUID usuarioId, Long id) {
         Pedido pedido = obterDoCliente(usuarioId, id);
         mudarStatus(pedido, StatusPedido.CANCELADO);
-        pedido.getItens().forEach(i ->
-                produtoRepository.devolverEstoque(i.getProduto().getId(), i.getQuantidade()));
+        // Pedido personalizado é feito sob encomenda: nunca baixou estoque, então não há o que devolver
+        if (pedido.getOrcamento() == null) {
+            pedido.getItens().forEach(i ->
+                    produtoRepository.devolverEstoque(i.getProduto().getId(), i.getQuantidade()));
+        }
         return PedidoResponse.de(pedido);
     }
 
@@ -145,31 +217,44 @@ public class PedidoService {
 
     // Metodos
 
-    private Pedido montarPedido(Usuario cliente, List<ItemCarrinho> daLoja) {
+    private Pedido montarPedido(Usuario cliente, List<ItemCarrinho> daLoja,
+                                Endereco destino, CriarPedidoRequest.FreteEscolhido escolha) {
         Loja loja = daLoja.get(0).getProduto().getLoja();
 
         BigDecimal valorProdutos = daLoja.stream()
                 .map(i -> i.getProduto().getPreco().multiply(BigDecimal.valueOf(i.getQuantidade())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        // O preço do frete vem SEMPRE de uma cotação feita agora, nunca do que o navegador mandou
+        SuperFreteOpcao frete = freteService.cotarLoja(destino, daLoja).stream()
+                .filter(o -> Objects.equals(o.id(), escolha.servicoId()))
+                .findFirst()
+                .orElseThrow(() -> new RegraNegocioException("O frete escolhido para a loja \""
+                        + loja.getNome() + "\" não está disponível. Atualize as opções de frete."));
+
+        BigDecimal valorFrete = frete.price().setScale(2, RoundingMode.HALF_UP);
+
+        // Se o valor mudou desde que o cliente viu na tela, avisamos em vez de cobrar outro valor
+        if (valorFrete.compareTo(escolha.valorEsperado()) != 0) {
+            throw new RegraNegocioException("O frete da loja \"" + loja.getNome() + "\" mudou para R$ "
+                    + valorFrete.toPlainString().replace('.', ',') + ". Confira e finalize novamente.");
+        }
+
         Pedido pedido = Pedido.builder()
                 .cliente(cliente)
                 .loja(loja)
                 .valorProdutos(valorProdutos)
-
-                // cotacao para superfrete
-                .valorFrete(BigDecimal.ZERO)
-                .valorTotal(valorProdutos)
-                .freteServico(FRETE_A_DEFINIR)
-                .fretePrazoDias(0)
+                .valorFrete(valorFrete)
+                .valorTotal(valorProdutos.add(valorFrete))                       // RN008
+                .freteServico(frete.name() != null ? frete.name() : "Frete")
+                .fretePrazoDias(frete.deliveryTime() != null ? frete.deliveryTime() : 0)
                 .build();
 
-    // Preço não muda se a loja trocar depois do pedido
+        // Preço não muda se a loja trocar depois do pedido
         daLoja.forEach(i -> pedido.getItens().add(ItemPedido.builder()
                 .pedido(pedido).produto(i.getProduto()).quantidade(i.getQuantidade())
                 .precoUnitario(i.getProduto().getPreco()).build()));
         return pedido;
-
     }
 
 

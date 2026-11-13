@@ -6,6 +6,7 @@
     const TAMANHO = 12;
     const estado = { pagina: 0, totalPaginas: 1, total: 0, itens: [] };
     const modal = new bootstrap.Modal($('modalProduto'));
+    const modalPers = new bootstrap.Modal($('modalPersonalizar'));
     let produtoAtual = null;
 
     // ---------- Dados ----------
@@ -78,6 +79,7 @@
         produtoAtual = p;
         $('detQtd').value = 1;
         $('btnAdicionar').disabled = !p.disponivel;
+        $('btnPersonalizar').classList.toggle('d-none', !p.personalizavel); // estoque não importa: é feito sob encomenda
         $('btnAdicionar').innerHTML = CF.token() ? '<i class="bi bi-bag-plus me-1"></i>Adicionar ao carrinho' : 'Entrar para comprar';
         $('detNome').textContent = p.nome;
         $('detDescricao').textContent = p.descricao || 'Sem descrição.';
@@ -106,6 +108,36 @@
                 Cliente.atualizarContador(carrinho);
                 modal.hide();
             } catch (e) { CF.erro(e); } // ex.: estoque insuficiente, ou o vendedor tentando comprar da própria loja
+        });
+    });
+
+    // ---------- Solicitar personalização ----------
+    $('btnPersonalizar').addEventListener('click', () => {
+        if (!CF.token()) { location.href = CF.url('/login'); return; }
+        $('formPersonalizar').reset();
+        $('persProduto').textContent = `${produtoAtual.nome} · ${produtoAtual.lojaNome || 'Loja parceira'}`;
+        modal.hide();
+        modalPers.show();
+    });
+
+    $('formPersonalizar').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const quantidade = Number($('persQuantidade').value);
+        const descricao = $('persDescricao').value.trim();
+        if (!descricao) return CF.toast('Descreva como você quer o item.', 'erro');
+        if (!Number.isInteger(quantidade) || quantidade < 1) return CF.toast('Informe uma quantidade de 1 ou mais.', 'erro');
+        const corpo = {
+            produtoId: produtoAtual.id, quantidade, descricao,
+            tamanho: $('persTamanho').value.trim(), cor: $('persCor').value.trim(),
+            material: $('persMaterial').value.trim(), acabamento: $('persAcabamento').value.trim(),
+            observacoes: $('persObservacoes').value.trim(),
+        };
+        await CF.comCarregando(ev.submitter, async () => {
+            try {
+                await CF.api(R.solicitacoes, { metodo: 'POST', corpo });
+                modalPers.hide();
+                CF.toast('Solicitação enviada! Acompanhe a resposta do vendedor em “Personalizados”.');
+            } catch (e) { CF.erro(e); } // ex.: o vendedor tentando personalizar produto da própria loja
         });
     });
 

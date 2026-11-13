@@ -3,6 +3,8 @@ package com.horizon.Cosplayforge.service;
 import com.horizon.Cosplayforge.dto.AdicionarItemRequest;
 import com.horizon.Cosplayforge.dto.CarrinhoResponse;
 import com.horizon.Cosplayforge.dto.CarrinhoResponse.*;
+import com.horizon.Cosplayforge.model.StatusLoja;
+import com.horizon.Cosplayforge.model.StatusProduto;
 import com.horizon.Cosplayforge.exception.RecursoNaoEncontradoException;
 import com.horizon.Cosplayforge.exception.RegraNegocioException;
 import com.horizon.Cosplayforge.model.*;

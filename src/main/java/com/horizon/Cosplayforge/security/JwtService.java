@@ -15,7 +15,7 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import com.horizon.Cosplayforge.model.Usuario;
  
 /**
- * Gera e valida os tokens JWT (RNF001). O token guarda só o id do usuário;
+ * Gera e valida os tokens JWT. O token guarda só o id do usuário;
  * o perfil é relido do banco a cada requisição, então uma mudança de perfil
  * ou a inativação da conta valem imediatamente.
  */

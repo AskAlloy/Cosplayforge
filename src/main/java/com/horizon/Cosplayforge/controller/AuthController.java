@@ -1,5 +1,6 @@
 package com.horizon.Cosplayforge.controller;
 
+import com.horizon.Cosplayforge.dto.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,12 +9,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
- 
-import com.horizon.Cosplayforge.dto.CadastroRequest;
-import com.horizon.Cosplayforge.dto.LoginRequest;
-import com.horizon.Cosplayforge.dto.LoginResponse;
-import com.horizon.Cosplayforge.dto.MensagemResponse;
-import com.horizon.Cosplayforge.dto.UsuarioResponse;
 import com.horizon.Cosplayforge.service.AuthService;
  
 import jakarta.validation.Valid;
@@ -41,5 +36,11 @@ public class AuthController {
     public LoginResponse login(@Valid @RequestBody LoginRequest requisicao) {
 
         return authService.login(requisicao);
+    }
+
+    @PostMapping("/reenviar-confirmacao")
+    public MensagemResponse reenviarConfirmacao(@Valid @RequestBody ReenviarConfirmacaoRequest requisicao) {
+        authService.reenviarConfirmacao(requisicao.email());
+        return new MensagemResponse("Se existir uma conta pendente de confirmação com este e-mail, enviamos um novo link.");
     }
 }

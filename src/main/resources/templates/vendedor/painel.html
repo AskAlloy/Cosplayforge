@@ -15,6 +15,7 @@
             <a href="#loja" data-secao="loja"><i class="bi bi-shop"></i>Minha loja</a>
             <a href="#produtos" data-secao="produtos"><i class="bi bi-box-seam"></i>Produtos</a>
             <a href="#pedidos" data-secao="pedidos"><i class="bi bi-receipt"></i>Pedidos</a>
+            <a href="#solicitacoes" data-secao="solicitacoes"><i class="bi bi-brush"></i>Personalizações</a>
         </nav>
         <div class="painel-rodape">
             <div class="nome" id="nomeUsuario">—</div>
@@ -28,9 +29,10 @@
         <!-- RESUMO -->
         <section data-painel="resumo">
             <div class="row g-3">
-                <div class="col-md-4"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-shop"></i></span><div><div class="valor" id="resLoja">–</div><div class="rotulo">Status da loja</div></div></div></div>
-                <div class="col-md-4"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-box-seam"></i></span><div><div class="valor" id="resProdutos">–</div><div class="rotulo">Produtos cadastrados</div></div></div></div>
-                <div class="col-md-4"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-receipt"></i></span><div><div class="valor" id="resPedidos">–</div><div class="rotulo">Pedidos em andamento</div></div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-shop"></i></span><div><div class="valor" id="resLoja">–</div><div class="rotulo">Status da loja</div></div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-box-seam"></i></span><div><div class="valor" id="resProdutos">–</div><div class="rotulo">Produtos cadastrados</div></div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-receipt"></i></span><div><div class="valor" id="resPedidos">–</div><div class="rotulo">Pedidos em andamento</div></div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-brush"></i></span><div><div class="valor" id="resSolicitacoes">–</div><div class="rotulo">Personalizações a orçar</div></div></div></div>
             </div>
             <div id="avisoLoja" class="alert alert-warning mt-4 d-none"></div>
         </section>
@@ -150,6 +152,29 @@
                 </div>
             </div>
         </section>
+
+        <!-- PERSONALIZAÇÕES: o cliente pede, o vendedor orça -->
+        <section data-painel="solicitacoes" class="d-none">
+            <p class="text-muted">Pedidos de personalização dos seus produtos. Envie um orçamento (valor e prazo): se o cliente aceitar, vira um pedido.</p>
+            <div class="cf-card">
+                <div class="table-responsive">
+                    <table class="table cf-tabela">
+                        <thead>
+                        <tr>
+                            <th>Solicitação</th>
+                            <th>Data</th>
+                            <th>Cliente</th>
+                            <th>Produto</th>
+                            <th>Status</th>
+                            <th class="text-end">Ação</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="tbSolicitacoes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </main>
 </div>
 
@@ -239,22 +264,69 @@
     </div>
 </div>
 
+<!-- Modal: solicitação de personalização (ver, orçar ou recusar) -->
+<div class="modal fade" id="modalSolicitacao" tabindex="-1" aria-labelledby="tituloSolicitacao" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form class="modal-content" id="formOrcamento" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h5 d-flex align-items-center gap-2" id="tituloSolicitacao">Solicitação <span id="solId"></span><span id="solSelo"></span></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="solDetalhes"></div>
+                <div id="solSituacao" class="alert mt-3 mb-0 small d-none"></div>
+
+                <div id="blocoOrcamento" class="mt-4">
+                    <h3 class="h6">Seu orçamento</h3>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="orcValor">Valor total (R$)</label>
+                            <input id="orcValor" type="number" step="0.01" min="0.01" class="form-control" required>
+                            <div class="form-text">Total de todas as unidades, sem o frete (o frete é calculado quando o cliente aceita).</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="orcPrazo">Prazo de produção (dias)</label>
+                            <input id="orcPrazo" type="number" step="1" min="1" max="365" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="orcDescricao">Mensagem ao cliente <span class="text-muted fw-normal">(opcional)</span></label>
+                            <textarea id="orcDescricao" class="form-control" rows="2" maxlength="255" placeholder="Ex.: inclui pintura e verniz; cor exata pode variar levemente."></textarea>
+                        </div>
+                    </div>
+
+                    <div id="areaRecusa" class="mt-3 d-none">
+                        <label class="form-label" for="solMotivo">Motivo da recusa <span class="text-muted fw-normal">(opcional, o cliente verá)</span></label>
+                        <textarea id="solMotivo" class="form-control" rows="2" maxlength="500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-outline-danger" id="btnRecusarSolic">Recusar solicitação</button>
+                <button type="submit" class="btn btn-primary" id="btnEnviarOrcamento"><i class="bi bi-send me-1"></i>Enviar orçamento</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Modal: código de rastreio (obrigatório para marcar como Enviado) -->
 <div class="modal fade" id="modalRastreio" tabindex="-1" aria-labelledby="tituloRastreio" aria-hidden="true">
     <div class="modal-dialog">
         <form class="modal-content" id="formRastreio" novalidate>
-        <div class="modal-header">
-            <h2 class="modal-title h5" id="tituloRastreio">Informar rastreio</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-        </div>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="tituloRastreio">Informar rastreio</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
             <div class="modal-body">
-            <label class="form-label" for="codigoRastreio">Código de rastreio</label>
+                <label class="form-label" for="codigoRastreio">Código de rastreio</label>
                 <input id="codigoRastreio" class="form-control" maxlength="40" required>
             </div>
 
             <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Marcar como enviado</button></div>
-    </form>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Marcar como enviado</button></div>
+        </form>
     </div>
 </div>
 

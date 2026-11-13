@@ -4,7 +4,7 @@
     gap: .25rem;
     flex: 1;
     margin-left: 1.5rem;
-    }
+}
 
 .vit-nav a {
     padding: .45rem .8rem;
@@ -12,16 +12,16 @@
     color: #4B5078;
     font-weight: 600;
     text-decoration: none;
-    }
+}
 
 .vit-nav a:hover {
     background: #F0F1F9;
-    }
+}
 
 .vit-nav a.ativo {
     background: var(--cf-primary-soft);
     color: var(--cf-primary-dark);
-    }
+}
 
 .vit-contador {
     display: inline-block;
@@ -32,7 +32,7 @@
     color: #fff;
     font-size: .75rem;
     text-align: center;
-    }
+}
 
 @media (max-width: 760px) {
     .vit-nav {
@@ -49,12 +49,12 @@
     grid-template-columns: 1fr 340px;
     gap: 1.2rem;
     align-items: start;
-    }
+}
 
 .cli-resumo {
     position: sticky;
     top: 84px;
-    }
+}
 
 @media (max-width: 900px) {
     .cli-duas-colunas {
@@ -62,8 +62,8 @@
     }
     .cli-resumo {
         position: static;
-          }
     }
+}
 
 .cli-loja-cab {
     display: flex;
@@ -72,7 +72,7 @@
     padding: .8rem 1.1rem;
     border-bottom: 1px solid var(--cf-line);
     font-weight: 700;
-    }
+}
 
 .cli-item {
     display: grid;
@@ -81,11 +81,11 @@
     align-items: center;
     padding: .9rem 1.1rem;
     border-bottom: 1px solid var(--cf-line);
-    }
+}
 
 .cli-item:last-child {
     border-bottom: 0;
-    }
+}
 .cli-thumb {
     width: 64px;
     height: 64px;
@@ -96,7 +96,7 @@
     color: #8a86c9;
     overflow: hidden;
     position: relative;
-    }
+}
 
 .cli-thumb img {
     position: absolute;
@@ -145,7 +145,7 @@
 
 .cli-pedido {
     margin-bottom: 1rem;
-    }
+}
 
 .cli-pedido-cab {
     display: flex;
@@ -154,19 +154,19 @@
     gap: 1rem;
     flex-wrap: wrap;
     padding: 1rem 1.2rem;
-    }
+}
 
 .cli-pedido-detalhe {
     padding: 0 1.2rem 1.2rem;
     border-top: 1px solid var(--cf-line);
-    }
+}
 
 .cli-linha {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
     padding: .35rem 0;
-    }
+}
 
 .cli-endereco {
     display: flex;
@@ -175,8 +175,51 @@
     gap: 1rem;
     padding: .9rem 1.1rem;
     border-bottom: 1px solid var(--cf-line);
-    }
+}
 
 .cli-endereco:last-child {
     border-bottom: 0;
-    }
+}
+
+#endCepStatus {
+    display: block;
+    min-height: 18px;
+    margin-top: -8px;
+    font-size: .85rem;
+}
+
+.cli-frete {
+    padding: .8rem 1.1rem;
+}
+
+.cli-frete-opcao {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem .7rem;
+    margin-bottom: .35rem;
+    border: 1px solid var(--cf-line);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cli-frete-opcao:has(input:checked) {
+    border-color: var(--cf-primary);
+    background: var(--cf-primary-soft);
+}
+
+.cli-total {
+    font-size: 1.1rem;
+    border-top: 1px solid var(--cf-line);
+    margin-top: .35rem;
+    padding-top: .6rem;
+}
+
+/* Orçamento do vendedor (tela de personalizados) */
+.cli-orcamento {
+    margin-top: 1rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--cf-primary);
+    border-radius: 12px;
+    background: var(--cf-primary-soft);
+}

@@ -78,11 +78,24 @@
 
 /* Cadastro: formulário mais largo e escolha de perfil em cartões */
 .auth-form.largo { max-width: 560px; }
-.perfil-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.perfil-opcoes input { position: absolute; opacity: 0; }
+.perfil-opcoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+}
+.perfil-opcoes input {
+    position: absolute;
+    opacity: 0;
+}
 .perfil-opcoes label {
-    display: block; padding: .8rem 1rem; border: 1.5px solid var(--cf-line); border-radius: 12px;
-    background: var(--cf-surface); cursor: pointer; font-weight: 600; transition: border-color .15s, background .15s;
+    display: block;
+    padding: .8rem 1rem;
+    border: 1.5px solid var(--cf-line);
+    border-radius: 12px;
+    background: var(--cf-surface);
+    cursor: pointer;
+    font-weight: 600;
+    transition: border-color .15s, background .15s;
 }
 .perfil-opcoes label small {
     display: block;

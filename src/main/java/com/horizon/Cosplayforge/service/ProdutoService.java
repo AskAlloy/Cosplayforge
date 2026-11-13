@@ -4,6 +4,8 @@ package com.horizon.Cosplayforge.service;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import com.horizon.Cosplayforge.model.StatusLoja;
+import com.horizon.Cosplayforge.model.StatusProduto;
 import com.horizon.Cosplayforge.model.*;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ import com.horizon.Cosplayforge.repository.ItemCarrinhoRepository;
 import com.horizon.Cosplayforge.repository.ItemPedidoRepository;
 import com.horizon.Cosplayforge.repository.LojaRepository;
 import com.horizon.Cosplayforge.repository.ProdutoRepository;
+import com.horizon.Cosplayforge.repository.SolicitacaoPersonalizacaoRepository;
 import com.horizon.Cosplayforge.util.Textos;
 
 import lombok.RequiredArgsConstructor;
@@ -35,6 +38,7 @@ public class ProdutoService {
     private final LojaRepository lojaRepository;
     private final ItemCarrinhoRepository itemCarrinhoRepository;
     private final ItemPedidoRepository itemPedidoRepository;
+    private final SolicitacaoPersonalizacaoRepository solicitacaoRepository;
 
     // catalogo publico
 
@@ -44,7 +48,7 @@ public class ProdutoService {
     {
         return PaginaResponse.de(
                 produtoRepository.pesquisar(Textos.vazioParaNull(termo), categoriaId,precoMin,precoMax,
-                paginar(pagina, tamanho)),
+                        paginar(pagina, tamanho)),
                 ProdutoResponse::de);
     }
     @Transactional(readOnly = true)
@@ -82,7 +86,7 @@ public class ProdutoService {
 
         produto.setQuantidadeEstoque(req.quantidadeEstoque() == null ? 0 : req.quantidadeEstoque());
         return ProdutoResponse.de(produtoRepository.save(produto));
-        }
+    }
 
     @Transactional
     public ProdutoResponse atualizar(UUID usuarioId, Long id, ProdutoRequest req) {
@@ -112,6 +116,10 @@ public class ProdutoService {
         if (itemPedidoRepository.existsByProdutoId(id)) {
             throw new RegraNegocioException(
                     "Este produto já possui pedidos e não pode ser excluído. Desative-o.");
+        }
+        if (solicitacaoRepository.existsByProdutoId(id)) {
+            throw new RegraNegocioException(
+                    "Este produto já possui solicitações de personalização e não pode ser excluído. Desative-o.");
         }
         itemCarrinhoRepository.deleteByProdutoId(id); // tira dos carrinhos
         produtoRepository.delete(produto);

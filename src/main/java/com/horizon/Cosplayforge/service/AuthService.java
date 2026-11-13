@@ -1,7 +1,9 @@
 package com.horizon.Cosplayforge.service;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.horizon.Cosplayforge.event.ConfirmacaoDeEmailSolicitadaEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,7 +22,12 @@ import com.horizon.Cosplayforge.model.PerfilUsuario;
 import com.horizon.Cosplayforge.model.Usuario;
 import com.horizon.Cosplayforge.repository.UsuarioRepository;
 import com.horizon.Cosplayforge.security.JwtService;
- 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import org.springframework.context.ApplicationEventPublisher;
+import com.horizon.Cosplayforge.event.ConfirmacaoDeEmailSolicitadaEvent;
+
+
 import lombok.RequiredArgsConstructor;
  
 // Realizar Cadastro | Efetuar Login.
@@ -37,9 +44,16 @@ public class AuthService {
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
+    private static final Duration VALIDADE_TOKEN = Duration.ofHours(24);
+    private static final Duration INTERVALO_REENVIO = Duration.ofSeconds(60);
+
+    private final ApplicationEventPublisher eventos;
+
     @Transactional
     public UsuarioResponse cadastrar(CadastroRequest req) {
-        // O administrador nunca se cadastra sozinho: é criado pela carga inicial.
+        // O administrador nunca se cadastra sozinho:
+        // é criado pela carga inicial.
+
         if (req.perfil() == PerfilUsuario.ADMINISTRADOR) {
             throw new RegraNegocioException("Perfil inválido para cadastro. Escolha CLIENTE ou VENDEDOR.");
         }
@@ -69,14 +83,18 @@ public class AuthService {
         usuario.setPerfil(req.perfil());
         usuario.setEmailConfirmado(false);
         usuario.setTokenConfirmacaoEmail(UUID.randomUUID().toString());
- 
+        usuario.setTokenConfirmacaoGeradoEm(LocalDateTime.now());
+
         usuarioRepository.save(usuario);
- 
+
+        eventos.publishEvent(new ConfirmacaoDeEmailSolicitadaEvent(
+                email, usuario.getNome(), usuario.getTokenConfirmacaoEmail()));
+
         // SIMULAÇÃO: em vez de enviar e-mail, o link aparece no console.
         // Para o envio real, é só trocar este log por um serviço de e-mail.
         log.info("[SIMULAÇÃO DE E-MAIL] Confirme o cadastro de {}: {}/api/auth/confirmar-email?token={}",
                 email, baseUrl, usuario.getTokenConfirmacaoEmail());
- 
+
         return UsuarioResponse.de(usuario);
     }
  
@@ -84,15 +102,38 @@ public class AuthService {
     public void confirmarEmail(String token) {
         Usuario usuario = usuarioRepository.findByTokenConfirmacaoEmail(token)
                 .orElseThrow(() -> new RegraNegocioException("Link de confirmação inválido ou já utilizado."));
- 
+
+        LocalDateTime geradoEm = usuario.getTokenConfirmacaoGeradoEm();
+        if (geradoEm != null && LocalDateTime.now().isAfter(geradoEm.plus(VALIDADE_TOKEN))) {
+            throw new RegraNegocioException("Este link expirou. Peça um novo link de confirmação.");
+        }
+
         usuario.setEmailConfirmado(true);
         usuario.setTokenConfirmacaoEmail(null); // o link só vale uma vez
+        usuario.setTokenConfirmacaoGeradoEm(null);
     }
  
-    //
+    @Transactional
+    public void reenviarConfirmacao(String emailInformado){
+        usuarioRepository.findByEmailIgnoreCase(emailInformado.trim())
+                .filter(usuario -> !Boolean.TRUE.equals(usuario.getEmailConfirmado()))
+                .filter(usuario -> !usuario.estaInativo())
+                .filter(this::foraDoIntervaloDeReenvio)
+                .ifPresent(usuario -> {
+                    usuario.setTokenConfirmacaoEmail(UUID.randomUUID().toString());
+                    usuario.setTokenConfirmacaoGeradoEm(LocalDateTime.now());
+                });
+    }
+        private boolean foraDoIntervaloDeReenvio(Usuario u) {
+            LocalDateTime geradoEm = u.getTokenConfirmacaoGeradoEm();
+            return geradoEm == null || LocalDateTime.now().isAfter(geradoEm.plus(INTERVALO_REENVIO));
+        }
+
+
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest req) {
         // Usuário inexistente e senha errada geram a MESMA resposta!!!!
+
         Usuario usuario = usuarioRepository.buscarParaLogin(req.login().trim())
                 .orElseThrow(CredenciaisInvalidasException::new);
  

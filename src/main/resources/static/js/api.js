@@ -9,15 +9,24 @@ const CF = (() => {
         login: '/api/auth/login',
         cadastro: '/api/auth/cadastro',
         confirmarEmail: '/api/auth/confirmar-email', // GET ?token=
+        reenviarConfirmacao:'/api/auth/reeviar-confirmacao',
         categorias: '/api/categorias',     // leitura pública
         produtos: '/api/produtos',         // catálogo público, paginado
         carrinho: {
-            ver: '/api/carrinho',                                   // GET / DELETE (limpar)
-            itens: '/api/carrinho/itens',                           // POST { produtoId, quantidade }
-            item: (produtoId) => `/api/carrinho/itens/${produtoId}`, // PUT { quantidade } / DELETE
+            ver: '/api/carrinho',
+            itens: '/api/carrinho/itens',
+            item: (produtoId) => `/api/carrinho/itens/${produtoId}`,
         },
-        pedidos: '/api/pedidos',                                  // GET lista / POST { enderecoId } (1 pedido por loja)
-        pedidoCancelar: (id) => `/api/pedidos/${id}/cancelar`,    // POST
+        pedidos: '/api/pedidos',
+        frete: '/api/frete/cotacao',
+        pedidoCancelar: (id) => `/api/pedidos/${id}/cancelar`,
+        // Personalização: o cliente pede, o vendedor orça, o cliente aceita (vira pedido) ou recusa
+        solicitacoes: '/api/solicitacoes',
+        solicitacao: {
+            frete: (id) => `/api/solicitacoes/${id}/frete`,     // GET ?enderecoId=
+            aceitar: (id) => `/api/solicitacoes/${id}/aceitar`, // POST { enderecoId, servicoId, valorEsperado } -> pedido
+            recusar: (id) => `/api/solicitacoes/${id}/recusar`, // POST
+        },
         enderecos: '/api/enderecos',
         endereco: (id) => `/api/enderecos/${id}`,
         admin: {
@@ -38,6 +47,9 @@ const CF = (() => {
             produtoStatus: (id) => `/api/vendedor/produtos/${id}/status`, // PUT { status: ATIVO | INATIVO }
             pedidos: '/api/vendedor/pedidos',
             pedidoStatus: (id) => `/api/vendedor/pedidos/${id}/status`,
+            solicitacoes: '/api/vendedor/solicitacoes',
+            orcamento: (id) => `/api/vendedor/solicitacoes/${id}/orcamento`,         // PUT { valor, prazoDias, descricao }
+            solicitacaoRecusar: (id) => `/api/vendedor/solicitacoes/${id}/recusar`,  // POST { motivo }
         },
     };
 
@@ -138,12 +150,17 @@ const CF = (() => {
         ENTREGUE: 'Entregue', CANCELADO: 'Cancelado',
         CLIENTE: 'Cliente', VENDEDOR: 'Vendedor', ADMINISTRADOR: 'Administrador',
         ATIVO: 'Ativo', INATIVO: 'Inativo',
+        // solicitações de personalização
+        ENVIADA: 'Aguardando orçamento', AGUARDANDO_ORCAMENTO: 'Em análise', RECUSADA: 'Recusada',
+        ORCAMENTO_ENVIADO: 'Orçamento enviado', ORCAMENTO_ACEITO: 'Orçamento aceito', ORCAMENTO_RECUSADO: 'Orçamento recusado',
     };
     const CORES = {
         EM_ANALISE: 'ambar', ATIVA: 'verde', SUSPENSA: 'rosa', CANCELADA: 'cinza',
         PENDENTE: 'ambar', PAGO: 'azul', EM_PRODUCAO: 'roxo', PRONTO: 'azul', ENVIADO: 'roxo', ENTREGUE: 'verde', CANCELADO: 'cinza',
         CLIENTE: 'cinza', VENDEDOR: 'roxo', ADMINISTRADOR: 'verde',
         ATIVO: 'verde', INATIVO: 'cinza',
+        ENVIADA: 'ambar', AGUARDANDO_ORCAMENTO: 'ambar', RECUSADA: 'rosa',
+        ORCAMENTO_ENVIADO: 'azul', ORCAMENTO_ACEITO: 'verde', ORCAMENTO_RECUSADO: 'cinza',
     };
     const rotulo = (s) => ROTULOS[s] || String(s ?? '—').replace(/_/g, ' ');
     const selo = (s) => `<span class="cf-selo ${CORES[s] || 'cinza'}">${esc(rotulo(s))}</span>`;

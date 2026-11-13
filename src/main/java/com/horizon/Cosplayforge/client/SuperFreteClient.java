@@ -4,11 +4,13 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
+import com.horizon.Cosplayforge.exception.RegraNegocioException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -51,14 +53,25 @@ public class SuperFreteClient {
                     .retrieve()
                     .body(SuperFreteOpcao[].class);
 
+        }  catch (HttpClientErrorException e) {
+            // 4xx: a SuperFrete entendeu o pedido e recusou os dados
+            log.warn("SuperFrete recusou a cotação ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            int status = e.getStatusCode().value();
+            if (status == 400 || status == 422) {
+                throw new RegraNegocioException(
+                        "Não foi possível calcular o frete para este pedido. Confira o endereço de entrega; "
+                                + "os itens também podem exceder o tamanho ou o peso aceitos pelos Correios.");
+            }
+            // 401/403 etc. são problema nosso (token, configuração), não do cliente
+            throw new ServicoExternoException(
+                    "Cálculo de frete indisponível no momento. Tente novamente em instantes.");
         } catch (RestClientResponseException e) {
-            // a SuperFrete respondeu, mas com erro (401, 422...): o corpo diz o motivo
-            log.warn("SuperFrete respondeu {} ao cotar frete: {}",
-                    e.getStatusCode(), e.getResponseBodyAsString());
+            // 5xx: o problema é do outro lado
+            log.warn("SuperFrete respondeu {}: {}", e.getStatusCode(), e.getResponseBodyAsString());
             throw new ServicoExternoException(
                     "Cálculo de frete indisponível no momento. Tente novamente em instantes.");
         } catch (RestClientException e) {
-            // nem chegou resposta: timeout, rede, JSON ilegível...
+            // nem chegou resposta: timeout, rede, JSON ilegível
             log.warn("Falha de comunicação ao cotar frete na SuperFrete: {}", e.toString());
             throw new ServicoExternoException(
                     "Cálculo de frete indisponível no momento. Tente novamente em instantes.");

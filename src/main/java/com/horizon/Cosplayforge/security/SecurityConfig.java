@@ -17,68 +17,65 @@ import com.horizon.Cosplayforge.repository.UsuarioRepository;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
-* Regras de acesso
-*/
 @Configuration
 @EnableWebSecurity
 
 public class SecurityConfig {
 
-   // senhas com criptografia
-   @Bean
-   public PasswordEncoder passwordEncoder() {
-       return new BCryptPasswordEncoder();
-   }
+    // senhas com criptografia
+    @Bean
+    public PasswordEncoder passwordEncoder() {
 
-   @Bean
-   public SecurityFilterChain filterChain(HttpSecurity http,
-                                          JwtService jwtService,
-                                          UsuarioRepository usuarioRepository) throws Exception {
-       http
-               // CSRF protege sessões com cookie. Aqui não há sessão nem cookie:
-               // o token vai no cabeçalho, então o ataque não se aplica.
+        return new BCryptPasswordEncoder();
+    }
 
-               .csrf(csrf -> csrf.disable())
-               .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-               .authorizeHttpRequests(rotas -> rotas
-                       // catálogo público qualquer visitante consulta
-                       .requestMatchers("/error").permitAll()
-                       .requestMatchers("/api/auth/**").permitAll()
-                       .requestMatchers("/","/index.html","/favicon.ico").permitAll()
-                       .requestMatchers(
-                               "/",
-                               "/login",
-                               "/cadastro",
-                               "/css/**",
-                               "/js/**",
-                               "/img/**",
-                               "/admin/painel", "/vendedor/painel", "/vitrine.html",
-                               "/carrinho","/pedidos","/enderecos"
-                       ).permitAll()
-                       .requestMatchers("/home").permitAll()
-                       .requestMatchers(HttpMethod.GET, "/api/produtos/**", "/api/categorias/**").permitAll()
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http,
+                                           JwtService jwtService,
+                                           UsuarioRepository usuarioRepository) throws Exception {
+        http
+                // CSRF protege sessões com cookie. Aqui não há sessão nem cookie:
 
-                       //Adms e Vendedor rotas exclusivas
-                       .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
-                       .requestMatchers("/api/vendedor/**").hasRole("VENDEDOR")
-                       .anyRequest().authenticated())
-               .exceptionHandling(erros -> erros
-                       .authenticationEntryPoint((req, res, ex) ->
-                               escreverErro(res, 401, "Não autenticado. Informe um token válido."))
-                       .accessDeniedHandler((req, res, ex) ->
-                               escreverErro(res, 403, "Você não tem permissão para acessar este recurso.")))
-               .addFilterBefore(new JwtAuthenticationFilter(jwtService, usuarioRepository),
-                       UsernamePasswordAuthenticationFilter.class);
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(rotas -> rotas
+                        // catálogo público qualquer visitante consulta
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/","/index.html","/favicon.ico").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/cadastro",
+                                "/css/**",
+                                "/js/**",
+                                "/img/**",
+                                "/admin/painel", "/vendedor/painel", "/vitrine.html",
+                                "/carrinho","/pedidos","/enderecos","/solicitacoes"
+                        ).permitAll()
+                        .requestMatchers("/home").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/produtos/**", "/api/categorias/**").permitAll()
 
-       return http.build();
-   }
+                        //Adms e Vendedor rotas exclusivas
+                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/vendedor/**").hasRole("VENDEDOR")
+                        .anyRequest().authenticated())
+                .exceptionHandling(erros -> erros
+                        .authenticationEntryPoint((req, res, ex) ->
+                                escreverErro(res, 401, "Não autenticado. Informe um token válido."))
+                        .accessDeniedHandler((req, res, ex) ->
+                                escreverErro(res, 403, "Você não tem permissão para acessar este recurso.")))
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, usuarioRepository),
+                        UsernamePasswordAuthenticationFilter.class);
 
-   // o JSON de erro é escrito aqui.
+        return http.build();
+    }
 
-   private void escreverErro(HttpServletResponse resposta, int status, String mensagem) throws IOException {
-       resposta.setStatus(status);
-       resposta.setContentType("application/json;charset=UTF-8");
-       resposta.getWriter().write("{\"status\":" + status + ",\"mensagem\":\"" + mensagem + "\"}");
-   }
+    // o JSON de erro é escrito aqui.
+
+    private void escreverErro(HttpServletResponse resposta, int status, String mensagem) throws IOException {
+        resposta.setStatus(status);
+        resposta.setContentType("application/json;charset=UTF-8");
+        resposta.getWriter().write("{\"status\":" + status + ",\"mensagem\":\"" + mensagem + "\"}");
+    }
 }

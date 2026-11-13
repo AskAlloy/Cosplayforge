@@ -2,6 +2,7 @@ package com.horizon.Cosplayforge.model;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+
 import lombok.*;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -38,6 +39,9 @@ public class Usuario {
 	    @Column(name = "token_confirmacao_email", length = 100)
 	    private String tokenConfirmacaoEmail;
 
+		@Column(name = "token_confirmacao_gerado_em")
+		private LocalDateTime tokenConfirmacaoGeradoEm;
+
 	    @Column(name = "senha_hash", nullable = false, length = 255)
 	    private String senhaHash;
 	    
@@ -58,7 +62,7 @@ public class Usuario {
 	    @Column(name = "data_atualizacao", nullable = false)
 	    private LocalDateTime dataAtualizacao;
 	 
-	    // definitivamente o registro 7 dias após a exclusão.
+
 	    @Column(name = "data_exclusao")
 	    private LocalDateTime dataExclusao;
 	 

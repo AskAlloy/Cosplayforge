@@ -47,9 +47,62 @@
                 <input id="detQtd" type="number" min="1" step="1" value="1" class="form-control text-center" aria-label="Quantidade">
                 <button class="btn btn-outline-secondary" type="button" id="detMais" aria-label="Aumentar quantidade">+</button>
             </div>
-            <button class="btn btn-primary" type="button" id="btnAdicionar"><i class="bi bi-bag-plus me-1"></i>Adicionar ao carrinho</button>
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                <button class="btn btn-outline-primary d-none" type="button" id="btnPersonalizar"><i class="bi bi-brush me-1"></i>Solicitar personalização</button>
+                <button class="btn btn-primary" type="button" id="btnAdicionar"><i class="bi bi-bag-plus me-1"></i>Adicionar ao carrinho</button>
+            </div>
         </div>
     </div></div>
+</div>
+
+<!-- Solicitação de personalização: vai para o vendedor, que responde com um orçamento -->
+<div class="modal fade" id="modalPersonalizar" tabindex="-1" aria-labelledby="persTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><form class="modal-content" id="formPersonalizar" novalidate>
+        <div class="modal-header">
+            <h2 class="modal-title h5" id="persTitulo">Solicitar personalização</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+            <p class="text-muted small">Conte ao vendedor como você quer o item. Ele responde com um orçamento (valor e prazo) e,
+                se você aceitar, o orçamento vira um pedido. Nada é cobrado agora.</p>
+            <div class="mb-3"><span class="text-muted small">Produto-base</span><div class="fw-semibold" id="persProduto"></div></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="persDescricao">Como você quer o item?</label>
+                    <textarea id="persDescricao" class="form-control" rows="4" maxlength="2000" required
+                              placeholder="Ex.: quero a espada com a frase “Fé e Aço” gravada na lâmina, em letra gótica."></textarea>
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label" for="persQuantidade">Quantidade</label>
+                    <input id="persQuantidade" type="number" min="1" max="100" step="1" value="1" class="form-control" required>
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label" for="persTamanho">Tamanho</label>
+                    <input id="persTamanho" class="form-control" maxlength="50" placeholder="Ex.: 80 cm, M">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label" for="persCor">Cor</label>
+                    <input id="persCor" class="form-control" maxlength="50">
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="persMaterial">Material</label>
+                    <input id="persMaterial" class="form-control" maxlength="100">
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="persAcabamento">Acabamento</label>
+                    <input id="persAcabamento" class="form-control" maxlength="100">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="persObservacoes">Observações <span class="text-muted fw-normal">(opcional)</span></label>
+                    <textarea id="persObservacoes" class="form-control" rows="2" maxlength="1000"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Enviar ao vendedor</button>
+        </div>
+    </form></div>
 </div>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>

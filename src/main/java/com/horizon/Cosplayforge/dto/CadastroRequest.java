@@ -1,7 +1,7 @@
 package com.horizon.Cosplayforge.dto;
 
 import com.horizon.Cosplayforge.model.PerfilUsuario;
-
+import com.horizon.Cosplayforge.validation.Cpf;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,9 +29,9 @@ public record CadastroRequest(
         String email,
         
         //cpf
-        
+
         @NotBlank(message = "CPF é obrigatório")
-        @Pattern(regexp = "^\\d{11}$", message = "CPF deve ter 11 dígitos, somente números")
+        @Cpf(message = "CPF inválido. Informe os 11 dígitos, somente números")
         String cpf,
         
         // telefone

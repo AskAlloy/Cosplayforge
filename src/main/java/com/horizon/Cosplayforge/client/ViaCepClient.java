@@ -20,7 +20,8 @@ public class ViaCepClient {
 
     private final RestClient restClient;
 
-    public ViaCepClient(@Value("${viacep.url:https://viacep.com.br/ws}") String url) {
+    public ViaCepClient(
+            @Value("${viacep.url:https://viacep.com.br/ws}") String url) {
         // Timeouts: sem eles, um ViaCEP lento deixaria a nossa API pendurada.
         SimpleClientHttpRequestFactory timeouts = new SimpleClientHttpRequestFactory();
         timeouts.setConnectTimeout(Duration.ofSeconds(3));

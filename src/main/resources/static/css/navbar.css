@@ -1,0 +1,325 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+@import url('/css/variables.css');
+
+/* ════════════════════════════════════════════
+   NAVBAR — CONTAINER PRINCIPAL
+════════════════════════════════════════════ */
+.navbar {
+    /*background-color: var(--color-contrast);*/
+    background-color: #f0f0f0;
+    height: 60px;
+    /* margin: 20px;
+     border-radius: 16px;*/
+    padding: 0.5rem;
+}
+
+
+/* ════════════════════════════════════════════
+   NAVBAR — BRAND / LOGO
+ */
+.navbar-brand {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #22d3ee, #6d28d9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.navbar-brand i {
+    -webkit-text-fill-color: #22d3ee;
+    font-size: 1.5rem;
+}
+
+
+/* ════════════════════════════════════════════
+   NAVBAR — LINKS DE NAVEGAÇÃO
+ */
+.nav-link {
+    color: #666777;
+    font-weight: 500;
+    font-family: var(--f-heading);
+    position: relative;
+}
+.nav-link:hover,
+.nav-link.active {
+    color: var(--c-cyan) !important;
+    font-weight: 600;
+}
+
+/* Sublinhado animado — apenas em telas largas */
+@media (min-width: 991px) {
+    .nav-link::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 2px;
+        background-color: var(--c-accent);
+        visibility: hidden;
+        transition: 0.3s ease-in-out;
+    }
+    .nav-link:hover::before,
+    .nav-link.active::before {
+        width: 100%;
+        visibility: visible;
+    }
+}
+
+
+/* ════════════════════════════════════════════
+   NAVBAR — BOTÃO DE LOGIN
+════════════════════════════════════════════ */
+.login-button {
+    background-color: rgba(255,255,255,0.035);
+    border: 2px solid #03ad50;
+    color: #03ad50;
+    font-size: 14px;
+    padding: 8px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: 0.3s background-color;
+}
+.login-button:hover {
+    background-color: #00b383;
+    color: #fff;
+    font-weight: 600;
+}
+
+
+/* ════════════════════════════════════════════
+   NAVBAR — ÍCONE DO CARRINHO
+════════════════════════════════════════════ */
+.btn-carrinho {
+    margin-right: 8px;
+}
+
+
+/* ════════════════════════════════════════════
+   NAVBAR — FORMULÁRIO DE BUSCA
+   ════════════════════════════════════════════ */
+
+.nx-search-form {
+    display: flex;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--c-accent);
+    border-radius: 50px;
+    overflow: hidden;
+    transition: border-color var(--t);
+}
+.nx-search-form:focus-within {
+    border-color: var(--c-accent);
+}
+
+.nx-search-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--c-accent);
+    font-family: var(--f-body);
+    font-size: .85rem;
+    padding: 7px 14px;
+    min-width: 180px;
+}
+.nx-search-input::placeholder {
+    color: var(--c-muted);
+}
+
+.nx-search-btn {
+    background: transparent;
+    border: none;
+    color: var(--c-muted);
+    padding: 0 14px;
+    cursor: pointer;
+    transition: color var(--t);
+}
+.nx-search-btn:hover {
+    color: var(--c-accent-lt);
+}
+
+
+/* ════════════════════════════════════════════
+   NAVBAR — TOGGLER (mobile)
+════════════════════════════════════════════ */
+.navbar-toggler {
+    border: none;
+    font-size: 1.25rem;
+}
+.navbar-toggler:focus,
+.btn-close:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+
+/* ════════════════════════════════════════════
+   RESPONSIVIDADE
+════════════════════════════════════════════ */
+@media (max-width: 991px) {
+    .navbar {
+        margin: 10px;
+    }
+    .login-button {
+        padding: 5px 15px;
+        font-size: 12px;
+    }
+}
+
+/* ════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════ */
+.nx-footer {
+    background: #06080f;
+    border-top: 1px solid rgba(139,92,246,.1);
+    padding: 70px 0 0;
+    position: relative;
+}
+
+/* Linha decorativa no topo do footer */
+.nx-footer::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--c-accent), var(--c-cyan), transparent);
+    opacity: .5;
+}
+
+.nx-footer-brand {
+    font-family: var(--f-display);
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    color: #fff;
+    margin-bottom: 12px;
+}
+.nx-footer-brand span { color: var(--c-accent); }
+
+.nx-footer-tagline {
+    font-size: .85rem;
+    color: var(--c-muted);
+    margin-bottom: 20px;
+    font-weight: 300;
+}
+
+.nx-footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.nx-footer-socials a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--c-muted);
+    font-size: .95rem;
+    transition: var(--t);
+}
+.nx-footer-socials a:hover {
+    border-color: var(--c-accent);
+    color: var(--c-accent-lt);
+    box-shadow: var(--glow-accent);
+}
+
+.nx-footer-heading {
+    font-family: var(--f-heading);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--c-accent-lt);
+    margin-bottom: 18px;
+}
+
+.nx-footer-links { list-style: none; padding: 0; margin: 0; }
+.nx-footer-links li { margin-bottom: 8px; }
+.nx-footer-links a {
+    font-size: .85rem;
+    color: var(--c-muted);
+    transition: var(--t);
+}
+.nx-footer-links a:hover {
+    color: var(--c-text);
+    padding-left: 4px;
+}
+
+.nx-footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.05);
+    margin-top: 50px;
+    padding: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: .8rem;
+    color: var(--c-muted);
+}
+
+.nx-footer-bottom-links { display: flex; gap: 20px; }
+.nx-footer-bottom-links a {
+    color: var(--c-muted);
+    font-size: .8rem;
+    transition: color var(--t);
+}
+.nx-footer-bottom-links a:hover { color: var(--c-accent-lt); }
+
+/*------------------------------*/
+
+/* Newsletter */
+.nx-newsletter {
+    display: flex;
+    gap: 0;
+    margin-bottom: 8px;
+}
+.nx-newsletter-input {
+    flex: 1;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(139,92,246,.2);
+    border-right: none;
+    border-radius: var(--radius) 0 0 var(--radius);
+    color: var(--c-text);
+    padding: 9px 14px;
+    font-size: .85rem;
+    font-family: var(--f-body);
+    outline: none;
+    transition: border-color var(--t);
+}
+.nx-newsletter-input::placeholder { color: var(--c-muted); }
+.nx-newsletter-input:focus { border-color: var(--c-accent); }
+.nx-newsletter .nx-btn-primary {
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: .75rem;
+    padding: 9px 16px;
+}
+
+.nx-footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.05);
+    margin-top: 50px;
+    padding: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: .8rem;
+    color: var(--c-muted);
+}
+.nx-footer-bottom-links { display: flex; gap: 20px; }
+.nx-footer-bottom-links a {
+    color: var(--c-muted);
+    font-size: .8rem;
+    transition: color var(--t);
+}
+.nx-footer-bottom-links a:hover { color: var(--c-accent-lt); }

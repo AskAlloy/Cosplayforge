@@ -9,6 +9,7 @@ import com.horizon.Cosplayforge.model.Carrinho;
 import com.horizon.Cosplayforge.model.Endereco;
 import com.horizon.Cosplayforge.model.ItemCarrinho;
 import com.horizon.Cosplayforge.model.Loja;
+import com.horizon.Cosplayforge.model.Produto;
 import com.horizon.Cosplayforge.repository.CarrinhoRepository;
 import com.horizon.Cosplayforge.repository.EnderecoRepository;
 import com.horizon.Cosplayforge.repository.ItemCarrinhoRepository;
@@ -63,11 +64,12 @@ public class FreteService {
         return new FreteResponse(lojas);
     }
 
-    /*
-     * Cotação de UMA loja (= um pedido), da mais barata para a mais cara.
-     * O PedidoService vai reutilizar este method para COBRAR o frete.
-     * Não abre transação própria: quem chama precisa estar numa (o produto e a loja são carregados sob demanda).
-     */
+    /** Cotação de um produto avulso (ex.: item de um orçamento personalizado), sem passar pelo carrinho. */
+    public List<SuperFreteOpcao> cotarProduto(Endereco destino, Produto produto, int quantidade) {
+        ItemCarrinho avulso = ItemCarrinho.builder().produto(produto).quantidade(quantidade).build();
+        return cotarLoja(destino, List.of(avulso));
+    }
+
     public List<SuperFreteOpcao> cotarLoja(Endereco destino, List<ItemCarrinho> daLoja) {
         Loja loja = daLoja.get(0).getProduto().getLoja();
 
