@@ -1,17 +1,20 @@
-/* Cadastro em duas etapas: 1) dados da conta, 2) confirmação do e-mail (link enviado por e-mail). */
+/* Cadastro em duas etapas: 1) dados da conta, 2) confirmação do e-mail */
 (() => {
     const $ = (id) => document.getElementById(id);
     const formCadastro = $('formCadastro');
     const formConfirmar = $('formConfirmar');
-    const INTERVALO_REENVIO_MS = 60000; // o backend também limita; aqui é só para o botão não ser clicado em sequência
 
-    const aviso = (elId, texto, tipo) => { const el = $(elId); el.className = `alert alert-${tipo}`; el.textContent = texto; };
+    const aviso = (elId, texto, tipo) => {
+        const el = $(elId); el.className = `alert alert-${tipo}`;
+        el.textContent = texto; };
+
+
     const soDigitos = (v) => v.replace(/\D/g, '');
 
-    // Mesma regra do backend (dígitos verificadores do CPF). A API valida de novo: isto só avisa mais rápido.
+    // Mesma regra do backend (dígitos verificadores do CPF) só avisa mais rápido.
     function cpfValido(cpf) {
         if (!/^\d{11}$/.test(cpf)) return false;
-        if (/^(\d)\1{10}$/.test(cpf)) return false; // 111.111.111-11 etc.
+        if (/^(\d)\1{10}$/.test(cpf)) return false; // pra ficar aquele 111.111.111-11 etc.
         const digito = (tamanho) => {
             let soma = 0;
             for (let i = 0; i < tamanho; i++) soma += Number(cpf[i]) * (tamanho + 1 - i);
@@ -24,7 +27,6 @@
     function mostrarEtapaConfirmar(email) {
         if (email) {
             $('textoConfirmar').textContent = `Enviamos um link de confirmação para ${email}. Clique nele para ativar a conta. Se preferir, cole o link ou o código abaixo.`;
-            $('emailReenviar').value = email;
         }
         formCadastro.classList.add('d-none');
         formConfirmar.classList.remove('d-none');
@@ -39,7 +41,6 @@
     }
 
     // O link do e-mail abre esta página com ?confirmar=<token>: a confirmação acontece sozinha.
-    // (?confirmar=1, sem token, só abre a etapa 2, como antes.)
     const parametro = new URLSearchParams(location.search).get('confirmar');
     if (parametro) {
         mostrarEtapaConfirmar();
@@ -85,11 +86,16 @@
         };
 
         // Validações rápidas no navegador; a API valida tudo de novo.
-        if (!corpo.nome || !corpo.nomeUsuario || !corpo.email || !corpo.cpf || !corpo.senha) return aviso('aviso', 'Preencha todos os campos obrigatórios.', 'warning');
-        if (!/^\S+@\S+\.\S+$/.test(corpo.email)) return aviso('aviso', 'Informe um e-mail válido.', 'warning');
-        if (!cpfValido(corpo.cpf)) return aviso('aviso', 'CPF inválido. Confira os números digitados.', 'warning');
-        if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(corpo.senha)) return aviso('aviso', 'A senha precisa ter 8 ou mais caracteres, com letra e número.', 'warning');
-        if (corpo.senha !== corpo.confirmarSenha) return aviso('aviso', 'As senhas não são iguais.', 'warning');
+        if (!corpo.nome || !corpo.nomeUsuario || !corpo.email || !corpo.cpf || !corpo.senha)
+            return aviso('aviso', 'Preencha todos os campos obrigatórios.', 'warning');
+        if (!/^\S+@\S+\.\S+$/.test(corpo.email))
+            return aviso('aviso', 'Informe um e-mail válido.', 'warning');
+        if (!cpfValido(corpo.cpf))
+            return aviso('aviso', 'CPF inválido. Confira os números digitados.', 'warning');
+        if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(corpo.senha))
+            return aviso('aviso', 'A senha precisa ter 8 ou mais caracteres, com letra e número.', 'warning');
+        if (corpo.senha !== corpo.confirmarSenha)
+            return aviso('aviso', 'As senhas não são iguais.', 'warning');
 
         await CF.comCarregando(formCadastro.querySelector('button[type=submit]'), async () => {
             try {
@@ -109,18 +115,5 @@
         const token = achado ? achado[1] : bruto;
 
         await CF.comCarregando(formConfirmar.querySelector('button[type=submit]'), () => confirmar(token));
-    });
-
-    // Reenviar o link: a resposta da API é sempre a mesma, exista ou não uma conta com esse e-mail
-    $('btnReenviar').addEventListener('click', async (ev) => {
-        const email = $('emailReenviar').value.trim();
-        if (!/^\S+@\S+\.\S+$/.test(email)) return aviso('avisoConfirmar', 'Informe o e-mail cadastrado para reenviar o link.', 'warning');
-        const botao = ev.currentTarget;
-        botao.disabled = true;
-        try {
-            const resposta = await CF.api(CF.rotas.reenviarConfirmacao, { metodo: 'POST', corpo: { email }, publico: true });
-            aviso('avisoConfirmar', resposta?.mensagem ?? 'Pronto. Confira seu e-mail.', 'success');
-        } catch (e) { aviso('avisoConfirmar', e.message, 'danger'); }
-        setTimeout(() => { botao.disabled = false; }, INTERVALO_REENVIO_MS);
     });
 })();

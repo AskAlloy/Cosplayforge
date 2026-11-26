@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meu perfil · CosplayForge', 'vitrine,cliente')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<header th:replace="~{fragments/layout :: topoCliente}"></header>
+
+<main class="vit-container vit-principal" style="max-width:640px">
+    <h1 class="h4 mb-3">Meu perfil</h1>
+    <form id="formPerfil" class="cf-card cf-card-corpo" novalidate>
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="perNome">Nome</label>
+                <input id="perNome" class="form-control" maxlength="100" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="perUsuario">Nome de usuário</label>
+                <input id="perUsuario" class="form-control" maxlength="50" required>
+                <div class="form-text">De 3 a 50 caracteres: letras, números, ponto, hífen ou sublinhado.</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="perTelefone">Telefone
+                    <span class="text-muted fw-normal">(opcional)</span></label>
+                <input id="perTelefone" class="form-control" maxlength="20" inputmode="tel">
+            </div>
+            <div class="col-12">
+                <!-- Sem <input>: o e-mail não é um campo editável, só um texto na tela -->
+                <span class="form-label d-block" id="perEmailRotulo">E-mail</span>
+                <div class="perfil-email-fixo" role="group" aria-labelledby="perEmailRotulo">
+                    <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                    <span id="perEmail"></span>
+                </div>
+                <div class="form-text" id="perEmailInfo"></div>
+            </div>
+        </div>
+        <button class="btn btn-primary mt-4" type="submit">Salvar alterações</button>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/cliente.js}"></script>
+<script th:src="@{/js/perfil.js}"></script>
+</body>
+</html>

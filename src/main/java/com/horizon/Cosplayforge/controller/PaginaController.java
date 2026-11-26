@@ -56,4 +56,9 @@ public class PaginaController {
     public String enderecos(){
         return "enderecos";
     }
+
+    @GetMapping("/perfil")
+    public String perfil(){
+        return "perfil";
+    }
 }

@@ -9,11 +9,48 @@
     <h1 class="h4 mb-3">Meus pedidos</h1>
     <div id="avisoNovo" class="alert alert-success d-none" role="status"></div>
     <div id="listaPedidos" aria-live="polite"></div>
+
+<!-- Avaliar produto ou loja (só em pedido entregue) -->
+<div class="modal fade" id="modalAvaliar" tabindex="-1" aria-labelledby="avTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="formAvaliar" novalidate>
+        <div class="modal-header">
+            <h2 class="modal-title h5" id="avTitulo">Avaliar</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+            <div class="fw-semibold mb-2" id="avAlvo"></div>
+            <div class="cf-estrelas-input" id="avEstrelas" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">
+                <button type="button" role="radio" aria-checked="false" data-nota="1" aria-label="1 estrela">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-nota="2" aria-label="2 estrelas">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-nota="3" aria-label="3 estrelas">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-nota="4" aria-label="4 estrelas">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-nota="5" aria-label="5 estrelas">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="form-text" id="avNotaTexto" aria-live="polite">Escolha de 1 a 5 estrelas.</div>
+            <label class="form-label mt-3" for="avComentario">Comentário <span class="text-muted fw-normal">(opcional)</span></label>
+            <textarea id="avComentario" class="form-control" rows="4" maxlength="1000"
+                      placeholder="Conte como foi: qualidade, acabamento, prazo, atendimento..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-star me-1"></i>Enviar avaliação</button>
+        </div>
+    </form></div>
+</div>
 </main>
 
-
-
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
 <script th:src="@{/js/cliente.js}"></script>
 <script th:src="@{/js/pedidos.js}"></script>
 

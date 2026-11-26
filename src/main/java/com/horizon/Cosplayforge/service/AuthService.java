@@ -45,8 +45,6 @@ public class AuthService {
     private String baseUrl;
 
     private static final Duration VALIDADE_TOKEN = Duration.ofHours(24);
-    private static final Duration INTERVALO_REENVIO = Duration.ofSeconds(60);
-
     private final ApplicationEventPublisher eventos;
 
     @Transactional
@@ -112,22 +110,6 @@ public class AuthService {
         usuario.setTokenConfirmacaoEmail(null); // o link só vale uma vez
         usuario.setTokenConfirmacaoGeradoEm(null);
     }
- 
-    @Transactional
-    public void reenviarConfirmacao(String emailInformado){
-        usuarioRepository.findByEmailIgnoreCase(emailInformado.trim())
-                .filter(usuario -> !Boolean.TRUE.equals(usuario.getEmailConfirmado()))
-                .filter(usuario -> !usuario.estaInativo())
-                .filter(this::foraDoIntervaloDeReenvio)
-                .ifPresent(usuario -> {
-                    usuario.setTokenConfirmacaoEmail(UUID.randomUUID().toString());
-                    usuario.setTokenConfirmacaoGeradoEm(LocalDateTime.now());
-                });
-    }
-        private boolean foraDoIntervaloDeReenvio(Usuario u) {
-            LocalDateTime geradoEm = u.getTokenConfirmacaoGeradoEm();
-            return geradoEm == null || LocalDateTime.now().isAfter(geradoEm.plus(INTERVALO_REENVIO));
-        }
 
 
     @Transactional(readOnly = true)

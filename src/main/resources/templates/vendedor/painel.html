@@ -7,7 +7,7 @@
 <div class="painel-shell">
     <aside class="painel-lateral">
         <div>
-            <a class="cf-marca" th:href="@{/vendedor/painel}"><span class="cf-marca-icone"><i class="bi bi-magic"></i></span>CosplayForge</a>
+            <a class="cf-marca" th:href="@{/}"><span class="cf-marca-icone"><i class="bi bi-magic"></i></span>CosplayForge</a>
             <div class="painel-papel">Painel do vendedor</div>
         </div>
         <nav class="painel-menu" aria-label="Menu do painel">
@@ -16,6 +16,7 @@
             <a href="#produtos" data-secao="produtos"><i class="bi bi-box-seam"></i>Produtos</a>
             <a href="#pedidos" data-secao="pedidos"><i class="bi bi-receipt"></i>Pedidos</a>
             <a href="#solicitacoes" data-secao="solicitacoes"><i class="bi bi-brush"></i>Personalizações</a>
+            <a href="#avaliacoes" data-secao="avaliacoes"><i class="bi bi-star"></i>Avaliações</a>
         </nav>
         <div class="painel-rodape">
             <div class="nome" id="nomeUsuario">—</div>
@@ -29,10 +30,49 @@
         <!-- RESUMO -->
         <section data-painel="resumo">
             <div class="row g-3">
-                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-shop"></i></span><div><div class="valor" id="resLoja">–</div><div class="rotulo">Status da loja</div></div></div></div>
-                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-box-seam"></i></span><div><div class="valor" id="resProdutos">–</div><div class="rotulo">Produtos cadastrados</div></div></div></div>
-                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-receipt"></i></span><div><div class="valor" id="resPedidos">–</div><div class="rotulo">Pedidos em andamento</div></div></div></div>
-                <div class="col-md-6 col-xl-3"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-brush"></i></span><div><div class="valor" id="resSolicitacoes">–</div><div class="rotulo">Personalizações a orçar</div></div></div></div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="cf-card cf-card-corpo cf-numero">
+                        <span class="icone">
+                            <i class="bi bi-shop"></i>
+                        </span>
+                        <div>
+                            <div class="valor" id="resLoja">–</div>
+                            <div class="rotulo">Status da loja</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="cf-card cf-card-corpo cf-numero">
+                        <span class="icone">
+                            <i class="bi bi-box-seam"></i>
+                        </span>
+                        <div>
+                            <div class="valor" id="resProdutos">–</div>
+                            <div class="rotulo">Produtos cadastrados</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="cf-card cf-card-corpo cf-numero">
+                        <span class="icone">
+                            <i class="bi bi-receipt"></i>
+                        </span>
+                        <div>
+                            <div class="valor" id="resPedidos">–</div>
+                            <div class="rotulo">Pedidos em andamento</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="cf-card cf-card-corpo cf-numero">
+                        <span class="icone">
+                            <i class="bi bi-brush"></i>
+                        </span><div>
+                        <div class="valor" id="resSolicitacoes">–</div>
+                        <div class="rotulo">Personalizações a orçar</div>
+                    </div>
+                    </div>
+                </div>
             </div>
             <div id="avisoLoja" class="alert alert-warning mt-4 d-none"></div>
         </section>
@@ -143,6 +183,7 @@
                             <th>Cliente</th>
                             <th>Total</th>
                             <th>Status</th>
+                            <th>Personalizado</th>
                             <th class="text-end">Próximo passo</th>
                         </tr>
                         </thead>
@@ -171,6 +212,32 @@
                         </thead>
 
                         <tbody id="tbSolicitacoes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- AVALIAÇÕES: o que os clientes acharam da loja e dos produtos -->
+        <section data-painel="avaliacoes" class="d-none">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-shop"></i></span><div><div class="valor" id="avMediaLoja">–</div><div class="rotulo" id="avTotalLoja">Avaliações da loja</div></div></div></div>
+                <div class="col-md-6"><div class="cf-card cf-card-corpo cf-numero"><span class="icone"><i class="bi bi-box-seam"></i></span><div><div class="valor" id="avMediaProdutos">–</div><div class="rotulo" id="avTotalProdutos">Avaliações dos produtos</div></div></div></div>
+            </div>
+            <div class="cf-card">
+                <div class="table-responsive">
+                    <table class="table cf-tabela">
+                        <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Sobre</th>
+                            <th>Cliente</th>
+                            <th>Nota</th>
+                            <th>Comentário</th>
+                            <th>Pedido</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="tbAvaliacoes"></tbody>
                     </table>
                 </div>
             </div>
@@ -311,24 +378,6 @@
     </div>
 </div>
 
-<!-- Modal: código de rastreio (obrigatório para marcar como Enviado) -->
-<div class="modal fade" id="modalRastreio" tabindex="-1" aria-labelledby="tituloRastreio" aria-hidden="true">
-    <div class="modal-dialog">
-        <form class="modal-content" id="formRastreio" novalidate>
-            <div class="modal-header">
-                <h2 class="modal-title h5" id="tituloRastreio">Informar rastreio</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-            <div class="modal-body">
-                <label class="form-label" for="codigoRastreio">Código de rastreio</label>
-                <input id="codigoRastreio" class="form-control" maxlength="40" required>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Marcar como enviado</button></div>
-        </form>
-    </div>
-</div>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:src="@{/js/vendedor.js}"></script>

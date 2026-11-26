@@ -30,7 +30,7 @@
 
 <!-- Detalhe do produto -->
 <div class="modal fade" id="modalProduto" tabindex="-1" aria-labelledby="detNome" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
         <div class="modal-header"><h2 class="modal-title h5" id="detNome"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
         <div class="modal-body">
             <div class="d-flex flex-wrap gap-2 mb-3" id="detSelos"></div>
@@ -40,6 +40,8 @@
                 <div><div class="text-muted small">Vendido por</div><div class="fw-semibold" id="detLoja"></div></div>
                 <div class="vit-preco fs-4" id="detPreco"></div>
             </div>
+            <hr>
+            <div id="detAvaliacoes" aria-live="polite"></div>
         </div>
         <div class="modal-footer justify-content-between">
             <div class="input-group" style="width:140px">

@@ -1,31 +1,31 @@
-
 const CF = (() => {
     const ctx = (document.querySelector('meta[name="ctx"]')?.content || '/').replace(/\/$/, '');
-    const CHAVE_TOKEN = 't';   // mesmas chaves do index.html de testes: a sessão vale nas duas telas
+    const CHAVE_TOKEN = 't';
     const CHAVE_USUARIO = 'u';
 
-    // ---------- Rotas da API (ajuste aqui se precisar) ----------
+    // ---------- Rotas da API  ----------
     const rotas = {
         login: '/api/auth/login',
         cadastro: '/api/auth/cadastro',
-        confirmarEmail: '/api/auth/confirmar-email', // GET ?token=
-        reenviarConfirmacao:'/api/auth/reeviar-confirmacao',
+        confirmarEmail: '/api/auth/confirmar-email',
         categorias: '/api/categorias',     // leitura pública
-        produtos: '/api/produtos',         // catálogo público, paginado
+        produtos: '/api/produtos',         // catálogo público
         carrinho: {
             ver: '/api/carrinho',
             itens: '/api/carrinho/itens',
             item: (produtoId) => `/api/carrinho/itens/${produtoId}`,
         },
+        usuarioMe: '/api/usuarios/me',
         pedidos: '/api/pedidos',
         frete: '/api/frete/cotacao',
         pedidoCancelar: (id) => `/api/pedidos/${id}/cancelar`,
-        // Personalização: o cliente pede, o vendedor orça, o cliente aceita (vira pedido) ou recusa
+        avaliacoesPedido: (id) => `/api/pedidos/${id}/avaliacoes`,     //  o que já avaliei
+        avaliacoesProduto: (id) => `/api/produtos/${id}/avaliacoes`,
         solicitacoes: '/api/solicitacoes',
         solicitacao: {
-            frete: (id) => `/api/solicitacoes/${id}/frete`,     // GET ?enderecoId=
-            aceitar: (id) => `/api/solicitacoes/${id}/aceitar`, // POST { enderecoId, servicoId, valorEsperado } -> pedido
-            recusar: (id) => `/api/solicitacoes/${id}/recusar`, // POST
+            frete: (id) => `/api/solicitacoes/${id}/frete`,
+            aceitar: (id) => `/api/solicitacoes/${id}/aceitar`,
+            recusar: (id) => `/api/solicitacoes/${id}/recusar`,
         },
         enderecos: '/api/enderecos',
         endereco: (id) => `/api/enderecos/${id}`,
@@ -34,7 +34,7 @@ const CF = (() => {
             lojaStatus: (id) => `/api/admin/lojas/${id}/status`,
             usuarios: '/api/admin/usuarios',
             usuario: (id) => `/api/admin/usuarios/${id}`,                 // DELETE = inativar
-            usuarioReativar: (id) => `/api/admin/usuarios/${id}/reativar`, // POST
+            usuarioReativar: (id) => `/api/admin/usuarios/${id}/reativar`,
             usuarioPerfil: (id) => `/api/admin/usuarios/${id}/perfil`,
             categorias: '/api/admin/categorias',
             categoria: (id) => `/api/admin/categorias/${id}`,
@@ -43,21 +43,30 @@ const CF = (() => {
             loja: '/api/vendedor/loja',
             produtos: '/api/vendedor/produtos',
             produto: (id) => `/api/vendedor/produtos/${id}`,
-            estoque: (id) => `/api/vendedor/produtos/${id}/estoque`,   // PUT { quantidade }
-            produtoStatus: (id) => `/api/vendedor/produtos/${id}/status`, // PUT { status: ATIVO | INATIVO }
+            estoque: (id) => `/api/vendedor/produtos/${id}/estoque`,
+            produtoStatus: (id) => `/api/vendedor/produtos/${id}/status`,
             pedidos: '/api/vendedor/pedidos',
             pedidoStatus: (id) => `/api/vendedor/pedidos/${id}/status`,
             solicitacoes: '/api/vendedor/solicitacoes',
-            orcamento: (id) => `/api/vendedor/solicitacoes/${id}/orcamento`,         // PUT { valor, prazoDias, descricao }
-            solicitacaoRecusar: (id) => `/api/vendedor/solicitacoes/${id}/recusar`,  // POST { motivo }
+            orcamento: (id) => `/api/vendedor/solicitacoes/${id}/orcamento`,
+            solicitacaoRecusar: (id) => `/api/vendedor/solicitacoes/${id}/recusar`,
+            avaliacoes: '/api/vendedor/avaliacoes',
         },
     };
 
     // ---------- Sessão ----------
     const url = (caminho) => ctx + caminho;
     const token = () => sessionStorage.getItem(CHAVE_TOKEN);
-    const usuario = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_USUARIO)); } catch { return null; } };
-    const salvarSessao = (t, u) => { sessionStorage.setItem(CHAVE_TOKEN, t); if (u) sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(u)); };
+    const usuario = () => {
+        try {
+            return JSON.parse(sessionStorage.getItem(CHAVE_USUARIO));
+        } catch {
+            return null; }
+    };
+
+    const salvarSessao = (t, u) => { sessionStorage.setItem(CHAVE_TOKEN, t);
+        if (u) sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(u)); };
+
     const salvarUsuario = (u) => sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(u));
     const limparSessao = () => { sessionStorage.removeItem(CHAVE_TOKEN); sessionStorage.removeItem(CHAVE_USUARIO); };
 
@@ -164,6 +173,13 @@ const CF = (() => {
     };
     const rotulo = (s) => ROTULOS[s] || String(s ?? '—').replace(/_/g, ' ');
     const selo = (s) => `<span class="cf-selo ${CORES[s] || 'cinza'}">${esc(rotulo(s))}</span>`;
+    // Estrelas só de leitura (nota de 0 a 5). O texto alternativo fala a nota para leitores de tela.
+    const estrelas = (nota) => {
+        const n = Math.max(0, Math.min(5, Math.round(Number(nota) || 0)));
+        const icones = Array.from({ length: 5 }, (_, i) => `<i class="bi ${i < n ? 'bi-star-fill' : 'bi-star'}" aria-hidden="true"></i>`).join('');
+        return `<span class="cf-estrelas" role="img" aria-label="Nota ${n} de 5">${icones}</span>`;
+    };
+    const nota1casa = (n) => Number(n).toFixed(1).replace('.', ',');
     const vazio = (icone, texto, colunas) =>
         `<tr><td colspan="${colunas}"><div class="cf-vazio"><i class="bi ${icone}"></i>${esc(texto)}</div></td></tr>`;
 
@@ -193,5 +209,5 @@ const CF = (() => {
     }
 
     return { rotas, url, token, usuario, salvarSessao, salvarUsuario, sair, telaDoPerfil, api, lista, pagina, exigirPerfil,
-        navegacao, esc, brl, data, rotulo, selo, vazio, toast, erro, comCarregando };
+        navegacao, esc, brl, data, rotulo, selo, estrelas, nota1casa, vazio, toast, erro, comCarregando };
 })();

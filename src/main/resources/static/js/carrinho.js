@@ -1,4 +1,7 @@
-/* Carrinho: itens agrupados por loja, frete por loja (SuperFrete) e criação dos pedidos (1 por loja). */
+/* Carrinho: itens agrupados por loja,
+frete por loja (SuperFrete) e criação dos pedidos (1 por loja).
+*/
+
 (async () => {
     if (!Cliente.exigirLogin()) return;
     Cliente.desenharTopo();

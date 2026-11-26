@@ -103,7 +103,7 @@ public class PedidoService {
     /**
      * Pedido que nasce de um orçamento aceito (item personalizado). Chamado pelo SolicitacaoService,
      * que já validou o dono e o status da solicitação.
-     * - valorProdutos é o valor do orçamento (RN008 continua valendo: total = produtos + frete);
+     * - valorProdutos é o valor do orçamento + frete;
      * - não mexe em estoque: o item é feito sob encomenda;
      * - o frete vem SEMPRE de uma cotação feita agora, como no checkout do carrinho.
      */
@@ -203,15 +203,10 @@ public class PedidoService {
             throw new RegraNegocioException(
                     "O vendedor só pode definir EM_PRODUCAO, PRONTO, ENVIADO ou ENTREGUE.");
         }
-        String rastreio = Textos.vazioParaNull(req.codigoRastreio());
-        if (novo == StatusPedido.ENVIADO && rastreio == null) {
-            throw new RegraNegocioException("Informe o código de rastreio para marcar como ENVIADO.");
-        }
+
 
         mudarStatus(pedido, novo);
-        if (novo == StatusPedido.ENVIADO) {
-            pedido.setCodigoRastreio(rastreio);
-        }
+
         return PedidoResponse.de(pedido);
     }
 

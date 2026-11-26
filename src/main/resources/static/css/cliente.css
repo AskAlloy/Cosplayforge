@@ -223,3 +223,12 @@
     border-radius: 12px;
     background: var(--cf-primary-soft);
 }
+
+/* Perfil: e-mail confirmado aparece só como texto (sem campo para editar) */
+.perfil-email-fixo { display: flex; align-items: center; gap: .55rem; padding: .5rem .8rem; background: #F4F5FB;
+    border: 1px solid var(--cf-line); border-radius: .5rem; color: var(--cf-muted); overflow-wrap: anywhere; }
+
+/* Avaliações na vitrine e em Meus pedidos */
+.vit-av-item { padding: .6rem 0; border-bottom: 1px solid var(--cf-line); }
+.vit-av-item:last-child { border-bottom: 0; }
+.cli-avaliar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .4rem 0; flex-wrap: wrap; }

@@ -20,19 +20,48 @@
     height: 64px;
 }
 
+/*.vit-hero {*/
+/*    !*background: linear-gradient(155deg, #E6E4FB 0%, #DDF0F5 55%, #DDF4EE 100%);*!*/
+/*    background: #722a9b;*/
+/*    background: linear-gradient(90deg, rgba(114, 42, 155, 1) 0%, rgba(199, 87, 87, 1) 50%, rgba(237, 170, 83, 1) 100%);*/
+/*    padding: 2.2rem 0 2rem;*/
+/*}*/
+
+/*.vit-hero h1 {*/
+/*    font-size: clamp(1.6rem, 3.4vw, 2.3rem);*/
+/*    margin: 0 0 .4rem;*/
+/*}*/
+/*.vit-hero p {*/
+/*    color: #4B5078;*/
+/*    margin: 0 0 1.3rem;*/
+/*}*/
+
 .vit-hero {
-    background: linear-gradient(155deg, #E6E4FB 0%, #DDF0F5 55%, #DDF4EE 100%);
+    background: #722a9b; /* reserva para navegadores sem suporte a gradiente */
+    background: linear-gradient(90deg, rgba(114, 42, 155, 1) 0%, rgba(199, 87, 87, 1) 50%, rgba(237, 170, 83, 1) 100%);
     padding: 2.2rem 0 2rem;
 }
 
 .vit-hero h1 {
     font-size: clamp(1.6rem, 3.4vw, 2.3rem);
     margin: 0 0 .4rem;
+    color: #fff;
+    text-shadow: 0 2px 14px rgba(40, 10, 60, .35);
+    max-width: 640px;   /* mantém o título sobre a parte roxa/vermelha */
 }
 .vit-hero p {
-    color: #4B5078;
+    color: rgba(255, 255, 255, .92);
     margin: 0 0 1.3rem;
+    max-width: 640px;
 }
+
+/* Celular: o degradê desce na diagonal, então o texto (no topo) fica sobre o roxo */
+@media (max-width: 600px) {
+    .vit-hero {
+        background: linear-gradient(160deg, #722a9b 0%, #c75757 60%, #edaa53 100%);
+    }
+}
+
 .vit-filtros {
     display: grid;
     grid-template-columns: 1fr 240px;
@@ -65,14 +94,15 @@
 .vit-card:hover {
     border-color: var(--cf-primary);
 }
-.vit-capa {
-    height: 130px;
-    display: grid;
-    place-items: center;
-    font-size: 2.2rem;
-    color: rgba(30, 33, 66, .45);
-    background: var(--capa, #E9E8FB);
-}
+/*.vit-capa {*/
+/*    height: 130px;*/
+/*    display: grid;*/
+/*    place-items: center;*/
+/*    font-size: 2.2rem;*/
+/*    color: rgba(30, 33, 66, .45);*/
+/*    background: var(--capa, #E9E8FB);*/
+/*}*/
+
 .vit-info {
     padding: .9rem 1rem 1rem;
     display: flex;
@@ -106,13 +136,36 @@
 @media (max-width: 600px) { .vit-filtros { grid-template-columns: 1fr; } }
 
 /* Foto do produto por cima do fundo colorido; se a imagem falhar, o fundo com ícone aparece */
+/*.vit-capa {*/
+/*    position: relative;*/
+/*    overflow: hidden; }*/
+/*.vit-capa img {*/
+/*    position: absolute;*/
+/*    inset: 0;*/
+/*    width: 100%;*/
+/*    height: 100%;*/
+/*    object-fit: cover;*/
+/*}*/
+
 .vit-capa {
     position: relative;
-    overflow: hidden; }
+    overflow: hidden;
+    aspect-ratio: 1 / 1;          /* todas as fotos na mesma caixa quadrada */
+    display: grid;
+    place-items: center;
+    font-size: 2.2rem;
+    color: rgba(30, 33, 66, .45);
+    background: var(--capa, #E9E8FB);   /* sem foto: fundo colorido com ícone */
+}
+/* Com foto: fundo branco neutro e esconde o ícone (PNG transparente não deixa ele aparecer) */
+.vit-capa:has(img) { background: #fff; }
+.vit-capa:has(img) > i { visibility: hidden; }
+
 .vit-capa img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;          /* mostra a imagem inteira, sem cortar */
+    padding: .5rem;
 }

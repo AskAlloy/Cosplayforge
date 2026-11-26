@@ -1,5 +1,7 @@
 /* Base visual do CosplayForge: cores, tipografia e componentes comuns.
-   Tema claro; as cores ficam em variáveis para trocar tudo num lugar só. */
+   Tema claro por hora ;
+   as cores ficam em variáveis para trocar tudo num lugar só.
+*/
 :root {
     --cf-bg: #F4F5FB;
     --cf-surface: #FFFFFF;
@@ -115,3 +117,9 @@ h1, h2, h3, h4, h5, .cf-marca {
 .toast { border-radius: 12px; border: 1px solid var(--cf-line); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Avaliações: estrelas (leitura e escolha da nota) */
+.cf-estrelas { color: var(--cf-amber); white-space: nowrap; letter-spacing: .08rem; }
+.cf-estrelas-input { display: inline-flex; gap: .15rem; }
+.cf-estrelas-input button { background: none; border: 0; padding: .1rem .15rem; font-size: 1.9rem; line-height: 1; color: var(--cf-amber); cursor: pointer; }
+.cf-estrelas-input button:focus-visible { outline: 2px solid var(--cf-primary); outline-offset: 2px; border-radius: .35rem; }

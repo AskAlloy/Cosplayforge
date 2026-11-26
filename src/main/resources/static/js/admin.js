@@ -1,4 +1,4 @@
-/* Painel do administrador: lojas (decidir status), usuários (promover perfil) e categorias (CRUD). */
+
 (async () => {
     const eu = await CF.exigirPerfil('ADMINISTRADOR');
     if (!eu) return;

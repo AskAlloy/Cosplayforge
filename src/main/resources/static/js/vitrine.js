@@ -92,7 +92,29 @@
             seloEstoque(p),
         ].filter(Boolean).join('');
         modal.show();
+        carregarAvaliacoes(p);
     });
+
+    // ---------- Avaliações do produto (público) ----------
+
+    async function carregarAvaliacoes(p) {
+        const alvo = $('detAvaliacoes');
+        alvo.innerHTML = '<div class="small text-muted">Carregando avaliações...</div>';
+        try {
+            const r = await CF.api(R.avaliacoesProduto(p.id), { publico: true });
+            if (produtoAtual?.id !== p.id) return;   // o cliente já abriu outro produto
+            const resumo = r.totalProduto
+                ? `${CF.estrelas(r.mediaProduto)} <strong>${CF.nota1casa(r.mediaProduto)}</strong> <span class="text-muted small">(${r.totalProduto} avaliação${r.totalProduto === 1 ? '' : 'ões'})</span>`
+                : '<span class="text-muted small">Este produto ainda não foi avaliado.</span>';
+            const loja = r.totalLoja
+                ? `<div class="small text-muted mt-1">Loja ${CF.esc(p.lojaNome || '')}: ${CF.nota1casa(r.mediaLoja)} de 5 (${r.totalLoja} avaliação${r.totalLoja === 1 ? '' : 'ões'})</div>` : '';
+            const itens = r.avaliacoes.map((a) => `<div class="vit-av-item">
+              <div class="d-flex justify-content-between gap-2"><span class="fw-semibold small">${CF.esc(a.clienteNome)}</span><span class="text-muted small">${CF.data(a.dataAvaliacao)}</span></div>
+              ${CF.estrelas(a.nota)}
+              ${a.comentario ? `<div class="small mt-1" style="white-space:pre-wrap">${CF.esc(a.comentario)}</div>` : ''}</div>`).join('');
+            alvo.innerHTML = `<h3 class="h6">Avaliações</h3><div>${resumo}</div>${loja}<div class="mt-2">${itens}</div>`;
+        } catch { if (produtoAtual?.id === p.id) alvo.innerHTML = ''; }   // as avaliações são um complemento: se falharem, some
+    }
 
     // ---------- Adicionar ao carrinho ----------
     $('detMenos').addEventListener('click', () => { $('detQtd').value = Math.max(1, Number($('detQtd').value) - 1); });

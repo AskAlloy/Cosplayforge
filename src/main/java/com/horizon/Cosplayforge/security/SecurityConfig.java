@@ -34,7 +34,7 @@ public class SecurityConfig {
                                            JwtService jwtService,
                                            UsuarioRepository usuarioRepository) throws Exception {
         http
-                // CSRF protege sessões com cookie. Aqui não há sessão nem cookie:
+                // CSRF protege sessões com cookie. Aqui não há cookie:
 
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -51,8 +51,9 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/img/**",
                                 "/admin/painel", "/vendedor/painel", "/vitrine.html",
-                                "/carrinho","/pedidos","/enderecos","/solicitacoes"
+                                "/carrinho","/pedidos","/enderecos","/solicitacoes","/perfil"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/pagamentos/webhook").permitAll()
                         .requestMatchers("/home").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/produtos/**", "/api/categorias/**").permitAll()
 
@@ -70,7 +71,6 @@ public class SecurityConfig {
 
         return http.build();
     }
-
     // o JSON de erro é escrito aqui.
 
     private void escreverErro(HttpServletResponse resposta, int status, String mensagem) throws IOException {

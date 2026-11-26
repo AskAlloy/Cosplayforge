@@ -7,9 +7,9 @@
     const $ = (id) => document.getElementById(id);
     const estado = { loja: null, produtos: [], pedidos: [], solicitacoes: [], categorias: [], paginaProdutos: 0, totalPaginasProdutos: 1, totalProdutos: 0 };
     const modalProduto = new bootstrap.Modal($('modalProduto'));
-    const modalRastreio = new bootstrap.Modal($('modalRastreio'));
+    // RASTREIO desativado (futuro): const modalRastreio = new bootstrap.Modal($('modalRastreio'));
     const modalSolic = new bootstrap.Modal($('modalSolicitacao'));
-    let pedidoParaEnviar = null;
+    // RASTREIO desativado (futuro): let pedidoParaEnviar = null;
 
     $('nomeUsuario').textContent = eu.nome || eu.email || 'Vendedor';
     $('btnSair').addEventListener('click', () => CF.sair());
@@ -200,22 +200,23 @@
                 const acao = prox
                     ? `<button class="btn btn-sm btn-primary" data-pedido="${CF.esc(p.id)}" data-novo="${prox}">Marcar como ${CF.rotulo(prox).toLowerCase()}</button>`
                     : `<span class="pedido-aviso">${p.status === 'PENDENTE' ? 'Aguardando pagamento' : 'Sem ações'}</span>`;
+                // Coluna "Personalizado": Sim + botão que abre o que foi combinado com o cliente; Não = pedido comum
                 const pers = p.personalizacao;
-                const verPers = pers ? `<button class="btn btn-sm btn-outline-secondary me-1" data-solic="${CF.esc(pers.solicitacaoId)}">Ver personalização</button>` : '';
-                return `<tr><td class="fw-semibold">#${CF.esc(String(p.id).slice(0, 8))}${pers ? ' <span class="cf-selo azul ms-1">Personalizado</span>' : ''}</td><td>${CF.data(p.dataCriacao)}</td><td>${CF.esc(p.clienteNome || '—')}</td>
-            <td>${CF.brl(p.valorTotal)}</td><td>${CF.selo(p.status)}</td><td class="text-end text-nowrap">${verPers}${acao}</td></tr>`;
+                const colunaPers = pers
+                    ? `<span class="cf-selo azul me-2">Sim</span><button class="btn btn-sm btn-outline-secondary" data-solic="${CF.esc(pers.solicitacaoId)}">Ver personalização</button>`
+                    : '<span class="text-muted">Não</span>';
+                return `<tr><td class="fw-semibold">#${CF.esc(String(p.id).slice(0, 8))}</td><td>${CF.data(p.dataCriacao)}</td><td>${CF.esc(p.clienteNome || '—')}</td>
+            <td>${CF.brl(p.valorTotal)}</td><td>${CF.selo(p.status)}</td><td class="text-nowrap">${colunaPers}</td><td class="text-end text-nowrap">${acao}</td></tr>`;
             }).join('')
-            : CF.vazio('bi-receipt', 'Nenhum pedido recebido ainda.', 6);
+            : CF.vazio('bi-receipt', 'Nenhum pedido recebido ainda.', 7);
     }
 
-    async function mudarStatusPedido(id, status, codigoRastreio, botao) {
+    async function mudarStatusPedido(id, status, botao) {
         const corpo = { status };
-        if (codigoRastreio) corpo.codigoRastreio = codigoRastreio;
         await CF.comCarregando(botao, async () => {
             try {
                 await CF.api(R.pedidoStatus(id), { metodo: 'PUT', corpo });
                 CF.toast('Pedido atualizado.');
-                modalRastreio.hide();
                 await carregarPedidos();
             } catch (e) { CF.erro(e); }
         });
@@ -229,15 +230,16 @@
         }
         const b = ev.target.closest('button[data-pedido]');
         if (!b) return;
-        if (b.dataset.novo === 'ENVIADO') { pedidoParaEnviar = b.dataset.pedido; $('codigoRastreio').value = ''; modalRastreio.show(); }
-        else mudarStatusPedido(b.dataset.pedido, b.dataset.novo, null, b);
+        mudarStatusPedido(b.dataset.pedido, b.dataset.novo, b);
     });
+    /*
     $('formRastreio').addEventListener('submit', (ev) => {
         ev.preventDefault();
         const codigo = $('codigoRastreio').value.trim();
         if (!codigo) return CF.toast('Informe o código de rastreio.', 'erro');
-        mudarStatusPedido(pedidoParaEnviar, 'ENVIADO', codigo, ev.submitter);
+        mudarStatusPedido(pedidoParaEnviar, 'ENVIADO', codigo, ev.submitter);   // (a função agora não recebe mais o código)
     });
+    */
 
     // ---------- Personalizações ----------
     // O vendedor pode orçar, revisar ou recusar enquanto a solicitação está em negociação.
@@ -336,6 +338,30 @@
         });
     });
 
+    // ---------- Avaliações ----------
+    // GET /api/vendedor/avaliacoes -> { mediaLoja, totalLoja, mediaProdutos, totalProdutos, avaliacoes[] }
+    async function carregarAvaliacoes() {
+        let r = null;
+        try { r = await CF.api(R.avaliacoes); } catch (e) { if (e.status !== 404) CF.erro(e); }
+        const lista = r?.avaliacoes ?? [];
+        const resumo = (media, total, rotuloUm, rotuloVarios) => ({
+            valor: media != null ? `${CF.nota1casa(media)} <span class="fs-6">${CF.estrelas(media)}</span>` : '–',
+            texto: total === 1 ? `1 ${rotuloUm}` : `${total ?? 0} ${rotuloVarios}`,
+        });
+        const l = resumo(r?.mediaLoja, r?.totalLoja, 'avaliação da loja', 'avaliações da loja');
+        const p = resumo(r?.mediaProdutos, r?.totalProdutos, 'avaliação de produto', 'avaliações de produtos');
+        $('avMediaLoja').innerHTML = l.valor; $('avTotalLoja').textContent = l.texto;
+        $('avMediaProdutos').innerHTML = p.valor; $('avTotalProdutos').textContent = p.texto;
+
+        $('tbAvaliacoes').innerHTML = lista.length
+            ? lista.map((a) => `<tr><td>${CF.data(a.dataAvaliacao)}</td>
+            <td>${a.produtoId ? `<div class="fw-semibold">${CF.esc(a.produtoNome)}</div><div class="small text-muted">Produto</div>` : '<div class="fw-semibold">Atendimento da loja</div>'}</td>
+            <td>${CF.esc(a.clienteNome || '—')}</td><td>${CF.estrelas(a.nota)}</td>
+            <td style="white-space:pre-wrap;min-width:220px">${a.comentario ? CF.esc(a.comentario) : '<span class="text-muted">Sem comentário</span>'}</td>
+            <td>#${CF.esc(a.pedidoId)}</td></tr>`).join('')
+            : CF.vazio('bi-star', 'Seus clientes ainda não fizeram avaliações. Elas aparecem aqui depois que um pedido é entregue.', 6);
+    }
+
     // ---------- Resumo ----------
     async function carregarResumo() {
         await Promise.all([carregarLoja(), carregarProdutos(), carregarPedidos(), carregarSolicitacoes()]);
@@ -350,5 +376,5 @@
         aviso.textContent = texto || '';
     }
 
-    CF.navegacao({ resumo: carregarResumo, loja: carregarLoja, produtos: carregarProdutos, pedidos: carregarPedidos, solicitacoes: carregarSolicitacoes });
+    CF.navegacao({ resumo: carregarResumo, loja: carregarLoja, produtos: carregarProdutos, pedidos: carregarPedidos, solicitacoes: carregarSolicitacoes, avaliacoes: carregarAvaliacoes });
 })();

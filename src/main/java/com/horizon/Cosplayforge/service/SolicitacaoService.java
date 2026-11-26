@@ -51,7 +51,7 @@ public class SolicitacaoService {
     private final FreteService freteService;
     private final PedidoService pedidoService;
 
-    // ---------------- CLIENTE ----------------
+
 
     @Transactional
     public SolicitacaoResponse criar(UUID usuarioId, CriarSolicitacaoRequest req) {

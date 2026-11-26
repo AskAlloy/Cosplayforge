@@ -38,9 +38,5 @@ public class AuthController {
         return authService.login(requisicao);
     }
 
-    @PostMapping("/reenviar-confirmacao")
-    public MensagemResponse reenviarConfirmacao(@Valid @RequestBody ReenviarConfirmacaoRequest requisicao) {
-        authService.reenviarConfirmacao(requisicao.email());
-        return new MensagemResponse("Se existir uma conta pendente de confirmação com este e-mail, enviamos um novo link.");
-    }
+
 }
